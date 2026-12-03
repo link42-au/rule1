@@ -48,6 +48,7 @@ export interface Section {
 }
 
 export interface Revision {
+  provisionalLabel?: string;
   statement?: string;
   applicability?: string[];
   e8_levels?: string[];
@@ -122,6 +123,7 @@ export interface GraphGroup {
 
 export interface VersionRow {
   version: string;
+  provisionalLabel?: string;
   date: string;
 }
 
@@ -173,6 +175,7 @@ export interface TermDetail {
 // ── Stats ────────────────────────────────────────────────────────────────────
 
 export interface Stats {
+  provisionalLabel?: string;
   framework: string;
   controls: number;
   principles: number;

@@ -772,7 +772,8 @@ describe("Rule1 query dispatcher", () => {
   it("returns the complete current ATT&CK catalogue with official mitigations and reviewed current ISM controls", async () => {
     const database = new DatabaseSync(":memory:");
     database.exec(`
-      CREATE TABLE catalog_versions (framework TEXT, version TEXT, ordinal INTEGER);
+      CREATE TABLE catalog_versions (framework TEXT, version TEXT, ordinal INTEGER, provisional_label TEXT);
+      CREATE TABLE control_attack_assessments (framework TEXT, ism_catalog_version TEXT, attack_version TEXT);
       CREATE TABLE attack_releases (version TEXT, domain TEXT, ordinal INTEGER);
       CREATE TABLE attack_techniques (
         attack_version TEXT, technique_id TEXT, name TEXT, description TEXT, url TEXT,
@@ -794,7 +795,8 @@ describe("Rule1 query dispatcher", () => {
         framework TEXT, control_id TEXT, catalog_version TEXT, control_class TEXT,
         change_type TEXT, display_id TEXT, title TEXT, statement TEXT
       );
-      INSERT INTO catalog_versions VALUES ('ism','ISM-old',0), ('ism','ISM-current',1);
+      INSERT INTO catalog_versions VALUES ('ism','ISM-old',0,NULL), ('ism','ISM-current',1,NULL), ('ism','2026-12',2,'December 2026 (provisional)');
+      INSERT INTO control_attack_assessments VALUES ('ism','ISM-current','19.2');
       INSERT INTO attack_releases VALUES ('18.0','enterprise-attack',0), ('19.2','enterprise-attack',1);
       INSERT INTO attack_techniques VALUES
         ('18.0','T0000','Old Technique','Old.','https://attack.test/T0000','[]','[]',NULL),
@@ -870,6 +872,27 @@ describe("Rule1 query dispatcher", () => {
     expect(JSON.stringify(result)).not.toContain("Withdrawn rationale");
     expect(executor.calls.map((call) => call.name)).toEqual(["attack-catalogue-versions", "attack-catalogue"]);
     database.close();
+  });
+
+  it("compares provisional ISM controls without interpreting missing E8 mappings as changes", async () => {
+    const executor = new FixtureExecutor({
+      versions: [
+        { version: "september", date: "2026-09-04" },
+        { version: "2026-12", date: "2026-12-01", provisional_label: "December 2026 (provisional)" },
+      ],
+      "compare-snapshot": (bind) => [
+        { control_id: "ism-1", statement: "Retained.", e8_levels: bind[1] === "september" ? '["ML1"]' : null },
+        { control_id: "ism-2", statement: bind[1] === "september" ? "Before." : "After." },
+      ],
+    });
+    await expect(dispatchRule1Query(executor, "versions", { framework: "ism" })).resolves.toContainEqual({
+      version: "2026-12",
+      date: "2026-12-01",
+      provisionalLabel: "December 2026 (provisional)",
+    });
+    await expect(
+      dispatchRule1Query(executor, "compare", { framework: "ism", from: "september", to: "2026-12" }),
+    ).resolves.toMatchObject({ total: 1, changes: [{ id: "ism-2", old_e8_levels: null, new_e8_levels: null }] });
   });
 
   it("validates compare versions and returns term history", async () => {

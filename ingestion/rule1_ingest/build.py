@@ -14,7 +14,7 @@ from .parsers import Snapshot, build_all_histories
 from .annotations import MODEL as ANNOTATION_MODEL
 from .annotations import PROMPT_VERSION as ANNOTATION_PROMPT_VERSION
 from .annotations import load_cache as load_annotation_cache
-from .attack import parse_attack_bundle
+from .attack import ISM_VERSION, parse_attack_bundle
 from .mitigation_mappings import load_assessments, load_inputs
 
 FRAMEWORKS = (
@@ -59,8 +59,8 @@ def _insert_snapshots(connection: sqlite3.Connection, snapshots: list[Snapshot])
             version = snapshot["catalog_version"]
             date = snapshot["commit_date"]
             connection.execute(
-                "INSERT INTO catalog_versions VALUES (?, ?, ?, ?, ?)",
-                (framework, version, date, None, version_ordinal),
+                "INSERT INTO catalog_versions VALUES (?, ?, ?, ?, ?, ?)",
+                (framework, version, date, None, version_ordinal, snapshot.get("label")),
             )
             groups = list(snapshot.get("groups", []))
             seen_groups: set[str] = set()
@@ -205,9 +205,6 @@ def build_database(root: Path, output: Path, snapshots: list[Snapshot] | None = 
         connection.execute("BEGIN")
         connection.executemany("INSERT INTO frameworks VALUES (?, ?, ?, ?, ?, ?, ?)", FRAMEWORKS)
         _insert_snapshots(connection, snapshots)
-        current_ism_version = connection.execute(
-            "SELECT version FROM catalog_versions WHERE framework='ism' ORDER BY ordinal DESC LIMIT 1"
-        ).fetchone()[0]
         connection.execute(
             "INSERT INTO attack_releases VALUES (?, ?, 'enterprise-attack', 0)",
             (attack_catalog["version"], attack_catalog["release_date"]),
@@ -265,7 +262,7 @@ def build_database(root: Path, output: Path, snapshots: list[Snapshot] | None = 
                 ),
             )
         _insert_attack_assessments(
-            connection, mapping_payload, current_ism_version, attack_catalog["version"]
+            connection, mapping_payload, ISM_VERSION, attack_catalog["version"]
         )
         for annotation in annotation_payload["annotations"]:
             connection.execute(
@@ -293,7 +290,7 @@ def build_database(root: Path, output: Path, snapshots: list[Snapshot] | None = 
             ("annotation_prompt_version", ANNOTATION_PROMPT_VERSION),
             ("attack_mitigation_assessments_sha256", assessments_sha),
             ("attack_source_sha256", attack_source["sha256"]),
-            ("schema_version", "6"),
+            ("schema_version", "7"),
             ("sqlite_version", sqlite3.sqlite_version),
             ("source_ledger_sha256", ledger_sha),
         ))

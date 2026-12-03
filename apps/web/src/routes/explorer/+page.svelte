@@ -496,6 +496,8 @@
     }
   }
 
+  let provisionalLabel = $state<string | undefined>();
+
   async function loadFramework(nextFramework: ExplorerUrlState["framework"], deepLink: string | null): Promise<void> {
     if (!client) return;
     const request = listRequests.begin();
@@ -503,20 +505,23 @@
     domain = "";
     controls = [];
     groups = [];
+    provisionalLabel = undefined;
     glossaryTerms = [];
     openGroupIds = new Set();
     clearSelection(false);
     status = "loading";
     try {
-      const [controlResult, groupResult, termResult] = await Promise.all([
+      const [controlResult, groupResult, termResult, catalogueVersions] = await Promise.all([
         client.controls({ framework: nextFramework }),
         client.groups({ framework: nextFramework }),
         client.terms({ framework: nextFramework }).catch(() => ({ terms: [], total: 0 })),
+        nextFramework === "ism" ? client.versions({ framework: nextFramework }) : Promise.resolve([]),
       ]);
       if (!listRequests.isCurrent(request) || framework !== nextFramework) return;
       controls = controlResult.controls;
       groups = groupResult;
       glossaryTerms = termResult.terms;
+      provisionalLabel = catalogueVersions.at(-1)?.provisionalLabel;
       status = "ready";
       if (deepLink) await selectControl(deepLink, false);
       else if (search) {
@@ -681,6 +686,10 @@
         {/each}
       </div>
 
+      {#if provisionalLabel}
+        <p class="catalogue-notice"><strong>{provisionalLabel}</strong><br />ASD HTML and change notes are applied to the September OSCAL controls. Glossary definitions and any historical mappings retain their original edition.</p>
+      {/if}
+
       {#if isEssentials}
         <label class="essentials-domain">Domain
           <select aria-label="Essentials domain" bind:value={domain} onchange={() => { clearSelection(); syncUrl(); }}>
@@ -830,6 +839,7 @@
     {:else if detail}
       <article class="control-detail">
         <header class="control-header">
+          {#if detail.latest.provisionalLabel}<p class="catalogue-notice"><strong>{detail.latest.provisionalLabel}</strong></p>{/if}
           <nav class="breadcrumb" aria-label="Breadcrumb">
             {#if detailBreadcrumb.length > 0}
               {#each detailBreadcrumb as group}
@@ -910,7 +920,7 @@
             {#if isEssentials}<EssentialsOverview {detail} />{:else}
             <section class="description-card">
               <div class="section-label">
-                <span>Description</span><span>{detail.latest.catalog_version ?? "Latest"}</span>
+                <span>Description</span><span>{detail.latest.provisionalLabel ?? detail.latest.catalog_version ?? "Latest"}</span>
               </div>
               <p><GlossaryText text={detail.latest.statement ?? "No description is available for this control."} terms={glossaryTerms} /></p>
             </section>
@@ -970,7 +980,7 @@
                 <h2>Latest change</h2>
                 <div class="latest-change-card">
                   <span class="tag tag-change" data-change={latestChange.change_type}>{latestChange.change_type}</span>
-                  <span>{latestChange.catalog_version ?? "Latest catalogue"}</span>
+                  <span>{latestChange.provisionalLabel ?? latestChange.catalog_version ?? "Latest catalogue"}</span>
                 </div>
               </section>
             {/if}
@@ -1034,6 +1044,12 @@
 </div>
 
 <style>
+  .catalogue-notice {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    margin: 0.5rem 0;
+  }
+
   .essentials-domain { display: grid; gap: 6px; margin: 12px 0; color: var(--text-mid); font-size: 12px; }
   .essentials-domain select { min-width: 0; width: 100%; padding: 8px; background: var(--bg-card); color: var(--text); border: 1px solid var(--border); border-radius: 6px; }
 

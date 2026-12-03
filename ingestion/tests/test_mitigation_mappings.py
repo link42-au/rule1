@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import shutil
 import http.client
 import tempfile
 import unittest
@@ -132,6 +133,38 @@ class MitigationInputTests(unittest.TestCase):
         self.assertTrue(
             {"M1022", "M1047", "M1053"}.issubset({row["mitigation_id"] for row in self.mitigations})
         )
+
+    def test_pinned_inputs_survive_december_source_and_annotation_replacement(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "mappings").symlink_to(ROOT / "mappings", target_is_directory=True)
+            (root / "data").mkdir()
+            for name in ("attack", "ism-oscal"):
+                (root / "data" / name).symlink_to(ROOT / "data" / name, target_is_directory=True)
+            ledger = json.loads((ROOT / "data/source-ledger.json").read_text(encoding="utf-8"))
+            ledger["sources"] = [
+                row for row in ledger["sources"]
+                if (row["framework"], row["version"]) != ("ism", "2026-12")
+            ]
+            ledger["sources"].append({
+                "framework": "ism",
+                "version": "2026-12",
+                "path": "data/ism-oscal/2026-12/ISM_catalog.json",
+            })
+            (root / "data/source-ledger.json").write_text(json.dumps(ledger), encoding="utf-8")
+            shutil.copytree(ROOT / "annotations", root / "annotations")
+            rolling_cache = root / "annotations/ism.json"
+            payload = json.loads(rolling_cache.read_text(encoding="utf-8"))
+            payload["annotations"] = [
+                {**row, "catalog_version": "2026-12", "ai_view": "Regenerated December factual annotation."}
+                for row in payload["annotations"]
+            ]
+            rolling_cache.write_text(json.dumps(payload), encoding="utf-8")
+            controls, mitigations = load_inputs(root)
+            self.assertEqual(controls, self.controls)
+            self.assertEqual(mitigations, self.mitigations)
+            # Validates every recorded generation input hash and pinned evidence snapshot.
+            load_assessments(root / "mappings/ism-attack-mitigation-assessments.json", controls, mitigations)
 
     def test_authored_corpus_has_exact_review_lifecycle_without_content_drift(self) -> None:
         payload = json.loads(

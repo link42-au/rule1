@@ -116,7 +116,7 @@ export function buildHistoryEntries(history: readonly Revision[]): HistoryEntry[
                 : "Unchanged",
       kind,
       dotKind: withdrawn ? "withdrawn" : moved ? "moved" : kind,
-      version: revision.catalog_version ?? revision.commit_date ?? "Unknown version",
+      version: revision.provisionalLabel ?? revision.catalog_version ?? revision.commit_date ?? "Unknown version",
       statementDiff:
         !withdrawn && previous != null && revision.statement !== previous.statement
           ? diffWords(previous.statement ?? "", revision.statement ?? "")

@@ -553,6 +553,14 @@
       "sha256": "237ea09362b8449ed5c5ee85de4725a0468ee73d13af7cf61c26d4e6ac47f12d"
     },
     {
+      "framework": "ism",
+      "version": "2026-12",
+      "date": "2026-12-01",
+      "path": "data/ism-provisional/2026-12/control-overlay.json",
+      "origin": "https://www.cyber.gov.au/ism/2026-12",
+      "sha256": "68e129f445097a2ebc52db2aff2ce50d27f77dbd161c212213161451796d10a6"
+    },
+    {
       "framework": "nist-800-53",
       "version": "800-53-Rev-4",
       "date": "2015-01-22",

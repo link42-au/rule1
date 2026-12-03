@@ -1,0 +1,2287 @@
+{
+  "format": "rule1-provisional-control-overlay-v1",
+  "status": "provisional; not ASD OSCAL; not a drop-in Rule1 ingestion artifact",
+  "base": {
+    "file": "september-2026-ISM_catalog.json",
+    "version": "2026.09.4",
+    "sha256": "237ea09362b8449ed5c5ee85de4725a0468ee73d13af7cf61c26d4e6ac47f12d"
+  },
+  "release": "2026-12",
+  "source": "https://www.cyber.gov.au/ism/2026-12",
+  "change_notes_sha256": "b53eba389b918f41be64abcfec69d3a38d1364007493e5e97b0684ec55ec7c55",
+  "scope": "Control changes announced in the notes. September remains source of unchanged controls; explanatory guidance and glossary changes are not modelled. December fields come from ASD HTML. Reconcile with official OSCAL before treating as canonical.",
+  "attribution": "© Commonwealth of Australia 2026, Australian Signals Directorate; CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). This independently assembled overlay is not an ASD publication.",
+  "operations": [
+    {
+      "op": "replace",
+      "control_id": "ISM-0300",
+      "december": {
+        "revision": 11,
+        "updated": "Dec-26",
+        "applicability": [
+          "S",
+          "TS"
+        ],
+        "additional_publisher_fields": "",
+        "statement": "Patches or updates for high assurance IT equipment are applied only when approved by ASD and in accordance with methods and timeframes prescribed by ASD.",
+        "section_path": [
+          "Guidelines for system management",
+          "Vulnerability management",
+          "Patch management processes and procedures"
+        ],
+        "source": "https://www.cyber.gov.au/ism/2026-12/guidelines-for-system-management"
+      }
+    },
+    {
+      "op": "replace",
+      "control_id": "ISM-0430",
+      "december": {
+        "revision": 10,
+        "updated": "Dec-26",
+        "applicability": [
+          "NC",
+          "OS",
+          "P",
+          "S",
+          "TS"
+        ],
+        "additional_publisher_fields": "",
+        "statement": "Access to systems and their resources is removed or suspended the same day users no longer have a legitimate requirement for access.",
+        "section_path": [
+          "Guidelines for system access",
+          "Identity and access management",
+          "Suspension of access to systems"
+        ],
+        "source": "https://www.cyber.gov.au/ism/2026-12/guidelines-for-system-access"
+      }
+    },
+    {
+      "op": "replace",
+      "control_id": "ISM-0917",
+      "december": {
+        "revision": 9,
+        "updated": "Dec-26",
+        "applicability": [
+          "NC",
+          "OS",
+          "P",
+          "S",
+          "TS"
+        ],
+        "additional_publisher_fields": "",
+        "statement": "When malicious code is detected, the following steps are taken to handle the infection:\n- the infected systems are isolated\n- all previously connected media used in the period leading up to the infection are scanned for signs of infection and isolated if necessary\n- antivirus applications are used to remove the infection from infected systems and media\n- if the infection cannot be reliably removed, systems are restored from a known-good backup or rebuilt.",
+        "section_path": [
+          "Guidelines for cyber security incidents",
+          "Responding to cyber security incidents",
+          "Handling and containing malicious code infections"
+        ],
+        "source": "https://www.cyber.gov.au/ism/2026-12/guidelines-for-cyber-security-incidents"
+      }
+    },
+    {
+      "op": "replace",
+      "control_id": "ISM-0988",
+      "december": {
+        "revision": 8,
+        "updated": "Dec-26",
+        "applicability": [
+          "NC",
+          "OS",
+          "P",
+          "S",
+          "TS"
+        ],
+        "additional_publisher_fields": "",
+        "statement": "Accurate, consistent and synchronised time sources are used for event logging.",
+        "section_path": [
+          "Guidelines for security assurance",
+          "Security monitoring",
+          "Centralised event logging facility"
+        ],
+        "source": "https://www.cyber.gov.au/ism/2026-12/guidelines-for-security-assurance"
+      }
+    },
+    {
+      "op": "replace",
+      "control_id": "ISM-1019",
+      "december": {
+        "revision": 10,
+        "updated": "Dec-26",
+        "applicability": [
+          "NC",
+          "OS",
+          "P",
+          "S",
+          "TS"
+        ],
+        "additional_publisher_fields": "",
+        "statement": "A denial-of-service response plan for video conferencing and IP telephony services is developed, implemented and maintained.",
+        "section_path": [
+          "Guidelines for communications systems",
+          "Video conferencing and Internet Protocol telephony",
+          "Denial-of-service response plan"
+        ],
+        "source": "https://www.cyber.gov.au/ism/2026-12/guidelines-for-communications-systems"
+      }
+    },
+    {
+      "op": "replace",
+      "control_id": "ISM-1404",
+      "december": {
+        "revision": 6,
+        "updated": "Dec-26",
+        "applicability": [
+          "NC",
+          "OS",
+          "P",
+          "S",
+          "TS"
+        ],
+        "additional_publisher_fields": "",
+        "statement": "Unprivileged access to systems and their resources is disabled after 45 days of inactivity.",
+        "section_path": [
+          "Guidelines for system access",
+          "Identity and access management",
+          "Suspension of access to systems"
+        ],
+        "source": "https://www.cyber.gov.au/ism/2026-12/guidelines-for-system-access"
+      }
+    },
+    {
+      "op": "replace",
+      "control_id": "ISM-1407",
+      "december": {
+        "revision": 6,
+        "updated": "Dec-26",
+        "applicability": [
+          "NC",
+          "OS",
+          "P",
+          "S",
+          "TS"
+        ],
+        "additional_publisher_fields": "",
+        "statement": "The latest release, or the previous release, of operating systems is used.",
+        "section_path": [
+          "Guidelines for system hardening",
+          "Operating system hardening",
+          "Operating system releases and versions"
+        ],
+        "source": "https://www.cyber.gov.au/ism/2026-12/guidelines-for-system-hardening"
+      }
+    },
+    {
+      "op": "replace",
+      "control_id": "ISM-1451",
+      "december": {
+        "revision": 5,
+        "updated": "Dec-26",
+        "applicability": [
+          "NC",
+          "OS",
+          "P",
+          "S",
+          "TS"
+        ],
+        "additional_publisher_fields": "",
+        "statement": "Types of data and their ownership are documented in contractual arrangements with service providers.",
+        "section_path": [
+          "Guidelines for procurement and outsourcing",
+          "Managed services and cloud services",
+          "Contractual security requirements with service providers"
+        ],
+        "source": "https://www.cyber.gov.au/ism/2026-12/guidelines-for-procurement-and-outsourcing"
+      }
+    },
+    {
+      "op": "replace",
+      "control_id": "ISM-1467",
+      "december": {
+        "revision": 6,
+        "updated": "Dec-26",
+        "applicability": [
+          "NC",
+          "OS",
+          "P",
+          "S",
+          "TS"
+        ],
+        "additional_publisher_fields": "",
+        "statement": "The latest release of email clients, office productivity suites, PDF applications, security products and web browsers, including their extensions, is used.",
+        "section_path": [
+          "Guidelines for system hardening",
+          "User application hardening",
+          "User application releases"
+        ],
+        "source": "https://www.cyber.gov.au/ism/2026-12/guidelines-for-system-hardening"
+      }
+    },
+    {
+      "op": "replace",
+      "control_id": "ISM-1523",
+      "december": {
+        "revision": 2,
+        "updated": "Dec-26",
+        "applicability": [
+          "S",
+          "TS"
+        ],
+        "additional_publisher_fields": "",
+        "statement": "A sample of security-relevant events relating to data transfer policies is taken at least every three months and assessed against security policies for CDSs to identify any operational failures.",
+        "section_path": [
+          "Guidelines for gateways",
+          "Cross domain solutions",
+          "Cross domain solution event logging"
+        ],
+        "source": "https://www.cyber.gov.au/ism/2026-12/guidelines-for-gateways"
+      }
+    },
+    {
+      "op": "replace",
+      "control_id": "ISM-1559",
+      "december": {
+        "revision": 5,
+        "updated": "Dec-26",
+        "applicability": [
+          "NC",
+          "OS",
+          "P"
+        ],
+        "additional_publisher_fields": "",
+        "statement": "Passwords used for multi-factor authentication on non-classified, OFFICIAL: Sensitive and PROTECTED systems are a minimum of 8 characters.",
+        "section_path": [
+          "Guidelines for system access",
+          "Credential management",
+          "Password strength"
+        ],
+        "source": "https://www.cyber.gov.au/ism/2026-12/guidelines-for-system-access"
+      }
+    },
+    {
+      "op": "replace",
+      "control_id": "ISM-1572",
+      "december": {
+        "revision": 4,
+        "updated": "Dec-26",
+        "applicability": [
+          "NC",
+          "OS",
+          "P",
+          "S",
+          "TS"
+        ],
+        "additional_publisher_fields": "",
+        "statement": "The regions or availability zones where data will be processed, stored and communicated, as well as a minimum notification period for any configuration changes, are documented in contractual arrangements with service providers.",
+        "section_path": [
+          "Guidelines for procurement and outsourcing",
+          "Managed services and cloud services",
+          "Contractual security requirements with service providers"
+        ],
+        "source": "https://www.cyber.gov.au/ism/2026-12/guidelines-for-procurement-and-outsourcing"
+      }
+    },
+    {
+      "op": "replace",
+      "control_id": "ISM-1591",
+      "december": {
+        "revision": 3,
+        "updated": "Dec-26",
+        "applicability": [
+          "NC",
+          "OS",
+          "P",
+          "S",
+          "TS"
+        ],
+        "additional_publisher_fields": "",
+        "statement": "Access to systems and their resources is removed or suspended as soon as practicable when users are detected undertaking malicious activities.",
+        "section_path": [
+          "Guidelines for system access",
+          "Identity and access management",
+          "Suspension of access to systems"
+        ],
+        "source": "https://www.cyber.gov.au/ism/2026-12/guidelines-for-system-access"
+      }
+    },
+    {
+      "op": "replace",
+      "control_id": "ISM-1606",
+      "december": {
+        "revision": 4,
+        "updated": "Dec-26",
+        "applicability": [
+          "NC",
+          "OS",
+          "P",
+          "S",
+          "TS"
+        ],
+        "additional_publisher_fields": "",
+        "statement": "When using a software-based isolation mechanism that consumes shared physical computing resources, advice, patches or updates for vulnerabilities are applied to the isolation mechanism and underlying operating system in a timely manner.",
+        "section_path": [
+          "Guidelines for system hardening",
+          "Virtualisation hardening",
+          "Functional separation between operating environments"
+        ],
+        "source": "https://www.cyber.gov.au/ism/2026-12/guidelines-for-system-hardening"
+      }
+    },
+    {
+      "op": "replace",
+      "control_id": "ISM-1607",
+      "december": {
+        "revision": 3,
+        "updated": "Dec-26",
+        "applicability": [
+          "NC",
+          "OS",
+          "P",
+          "S",
+          "TS"
+        ],
+        "additional_publisher_fields": "",
+        "statement": "When using a software-based isolation mechanism that consumes shared physical resources, integrity monitoring and centralised event logging are performed for the isolation mechanism and underlying operating system.",
+        "section_path": [
+          "Guidelines for system hardening",
+          "Virtualisation hardening",
+          "Functional separation between operating environments"
+        ],
+        "source": "https://www.cyber.gov.au/ism/2026-12/guidelines-for-system-hardening"
+      }
+    },
+    {
+      "op": "replace",
+      "control_id": "ISM-1647",
+      "december": {
+        "revision": 3,
+        "updated": "Dec-26",
+        "applicability": [
+          "NC",
+          "OS",
+          "P",
+          "S",
+          "TS"
+        ],
+        "additional_publisher_fields": "",
+        "statement": "Privileged access to systems and their resources is disabled after 12 months unless revalidated.",
+        "section_path": [
+          "Guidelines for system access",
+          "Identity and access management",
+          "Suspension of access to systems"
+        ],
+        "source": "https://www.cyber.gov.au/ism/2026-12/guidelines-for-system-access"
+      }
+    },
+    {
+      "op": "replace",
+      "control_id": "ISM-1648",
+      "december": {
+        "revision": 3,
+        "updated": "Dec-26",
+        "applicability": [
+          "NC",
+          "OS",
+          "P",
+          "S",
+          "TS"
+        ],
+        "additional_publisher_fields": "",
+        "statement": "Privileged access to systems and their resources is disabled after 45 days of inactivity.",
+        "section_path": [
+          "Guidelines for system access",
+          "Identity and access management",
+          "Suspension of access to systems"
+        ],
+        "source": "https://www.cyber.gov.au/ism/2026-12/guidelines-for-system-access"
+      }
+    },
+    {
+      "op": "replace",
+      "control_id": "ISM-1680",
+      "december": {
+        "revision": 3,
+        "updated": "Dec-26",
+        "applicability": [
+          "NC",
+          "OS",
+          "P",
+          "S",
+          "TS"
+        ],
+        "additional_publisher_fields": "",
+        "statement": "Multi-factor authentication is used to authenticate human users to third-party online services that process, store or communicate their organisation’s non-sensitive data.",
+        "section_path": [
+          "Guidelines for system access",
+          "Identity and access management",
+          "Multi-factor authentication"
+        ],
+        "source": "https://www.cyber.gov.au/ism/2026-12/guidelines-for-system-access"
+      }
+    },
+    {
+      "op": "withdraw",
+      "control_id": "ISM-1690"
+    },
+    {
+      "op": "withdraw",
+      "control_id": "ISM-1691"
+    },
+    {
+      "op": "withdraw",
+      "control_id": "ISM-1692"
+    },
+    {
+      "op": "withdraw",
+      "control_id": "ISM-1693"
+    },
+    {
+      "op": "withdraw",
+      "control_id": "ISM-1694"
+    },
+    {
+      "op": "withdraw",
+      "control_id": "ISM-1695"
+    },
+    {
+      "op": "withdraw",
+      "control_id": "ISM-1696"
+    },
+    {
+      "op": "withdraw",
+      "control_id": "ISM-1697"
+    },
+    {
+      "op": "withdraw",
+      "control_id": "ISM-1698"
+    },
+    {
+      "op": "withdraw",
+      "control_id": "ISM-1699"
+    },
+    {
+      "op": "withdraw",
+      "control_id": "ISM-1700"
+    },
+    {
+      "op": "withdraw",
+      "control_id": "ISM-1701"
+    },
+    {
+      "op": "withdraw",
+      "control_id": "ISM-1702"
+    },
+    {
+      "op": "withdraw",
+      "control_id": "ISM-1703"
+    },
+    {
+      "op": "withdraw",
+      "control_id": "ISM-1751"
+    },
+    {
+      "op": "withdraw",
+      "control_id": "ISM-1752"
+    },
+    {
+      "op": "replace",
+      "control_id": "ISM-1791",
+      "december": {
+        "revision": 3,
+        "updated": "Dec-26",
+        "applicability": [
+          "NC",
+          "OS",
+          "P",
+          "S",
+          "TS"
+        ],
+        "additional_publisher_fields": "",
+        "statement": "The integrity of operating systems, applications, IT equipment, OT equipment and services is assessed as part of acceptance of products and services.",
+        "section_path": [
+          "Guidelines for procurement and outsourcing",
+          "Cyber supply chain risk management",
+          "Delivery of operating systems, applications, IT equipment, OT equipment and services"
+        ],
+        "source": "https://www.cyber.gov.au/ism/2026-12/guidelines-for-procurement-and-outsourcing"
+      }
+    },
+    {
+      "op": "replace",
+      "control_id": "ISM-1792",
+      "december": {
+        "revision": 3,
+        "updated": "Dec-26",
+        "applicability": [
+          "NC",
+          "OS",
+          "P",
+          "S",
+          "TS"
+        ],
+        "additional_publisher_fields": "",
+        "statement": "The authenticity of operating systems, applications, IT equipment, OT equipment and services is assessed as part of acceptance of products and services.",
+        "section_path": [
+          "Guidelines for procurement and outsourcing",
+          "Cyber supply chain risk management",
+          "Delivery of operating systems, applications, IT equipment, OT equipment and services"
+        ],
+        "source": "https://www.cyber.gov.au/ism/2026-12/guidelines-for-procurement-and-outsourcing"
+      }
+    },
+    {
+      "op": "replace",
+      "control_id": "ISM-1802",
+      "december": {
+        "revision": 2,
+        "updated": "Dec-26",
+        "applicability": [
+          "S",
+          "TS"
+        ],
+        "additional_publisher_fields": "",
+        "statement": "HACE is issued an Approval for Use by ASD and operated in accordance with the latest version of their associated Australian Communications Security Instructions.",
+        "section_path": [
+          "Guidelines for cryptography",
+          "Cryptographic fundamentals",
+          "High Assurance Cryptographic Equipment"
+        ],
+        "source": "https://www.cyber.gov.au/ism/2026-12/guidelines-for-cryptography"
+      }
+    },
+    {
+      "op": "replace",
+      "control_id": "ISM-1805",
+      "december": {
+        "revision": 1,
+        "updated": "Dec-26",
+        "applicability": [
+          "NC",
+          "OS",
+          "P",
+          "S",
+          "TS"
+        ],
+        "additional_publisher_fields": "",
+        "statement": "A denial-of-service response plan for video conferencing and IP telephony services contains the following:\n- how to identify signs of a denial-of-service attack\n- how to identify the source of a denial-of-service attack\n- how capabilities can be maintained during a denial-of-service attack\n- what actions can be taken to respond to a denial-of-service attack.",
+        "section_path": [
+          "Guidelines for communications systems",
+          "Video conferencing and Internet Protocol telephony",
+          "Denial-of-service response plan"
+        ],
+        "source": "https://www.cyber.gov.au/ism/2026-12/guidelines-for-communications-systems"
+      }
+    },
+    {
+      "op": "replace",
+      "control_id": "ISM-1807",
+      "december": {
+        "revision": 1,
+        "updated": "Dec-26",
+        "applicability": [
+          "NC",
+          "OS",
+          "P",
+          "S",
+          "TS"
+        ],
+        "additional_publisher_fields": "",
+        "statement": "Automated methods are used at least daily to identify assets within an organisation’s environments.",
+        "section_path": [
+          "Guidelines for system management",
+          "System administration",
+          "Automated asset identification"
+        ],
+        "source": "https://www.cyber.gov.au/ism/2026-12/guidelines-for-system-management"
+      }
+    },
+    {
+      "op": "replace",
+      "control_id": "ISM-1855",
+      "december": {
+        "revision": 2,
+        "updated": "Dec-26",
+        "applicability": [
+          "NC",
+          "OS",
+          "P",
+          "S",
+          "TS"
+        ],
+        "additional_publisher_fields": "",
+        "statement": "Use of MFDs for printing, scanning and copying purposes, including the capture of shadow copies of documents, is centrally logged.",
+        "section_path": [
+          "Guidelines for communications systems",
+          "Multifunction devices",
+          "Logging multifunction device use"
+        ],
+        "source": "https://www.cyber.gov.au/ism/2026-12/guidelines-for-communications-systems"
+      }
+    },
+    {
+      "op": "withdraw",
+      "control_id": "ISM-1870"
+    },
+    {
+      "op": "withdraw",
+      "control_id": "ISM-1871"
+    },
+    {
+      "op": "withdraw",
+      "control_id": "ISM-1873"
+    },
+    {
+      "op": "withdraw",
+      "control_id": "ISM-1876"
+    },
+    {
+      "op": "withdraw",
+      "control_id": "ISM-1877"
+    },
+    {
+      "op": "withdraw",
+      "control_id": "ISM-1878"
+    },
+    {
+      "op": "withdraw",
+      "control_id": "ISM-1879"
+    },
+    {
+      "op": "replace",
+      "control_id": "ISM-1891",
+      "december": {
+        "revision": 1,
+        "updated": "Dec-26",
+        "applicability": [
+          "NC",
+          "OS",
+          "P",
+          "S",
+          "TS"
+        ],
+        "additional_publisher_fields": "",
+        "statement": "Microsoft Office macros digitally signed using signatures other than V3 signatures cannot be enabled via the Message Bar or Backstage View.",
+        "section_path": [
+          "Guidelines for system hardening",
+          "User application hardening",
+          "Office productivity suites"
+        ],
+        "source": "https://www.cyber.gov.au/ism/2026-12/guidelines-for-system-hardening"
+      }
+    },
+    {
+      "op": "withdraw",
+      "control_id": "ISM-1900"
+    },
+    {
+      "op": "withdraw",
+      "control_id": "ISM-1901"
+    },
+    {
+      "op": "withdraw",
+      "control_id": "ISM-1902"
+    },
+    {
+      "op": "withdraw",
+      "control_id": "ISM-1903"
+    },
+    {
+      "op": "withdraw",
+      "control_id": "ISM-1904"
+    },
+    {
+      "op": "withdraw",
+      "control_id": "ISM-1921"
+    },
+    {
+      "op": "withdraw",
+      "control_id": "ISM-1989"
+    },
+    {
+      "op": "replace",
+      "control_id": "ISM-2031",
+      "december": {
+        "revision": 1,
+        "updated": "Dec-26",
+        "applicability": [
+          "NC",
+          "OS",
+          "P",
+          "S",
+          "TS"
+        ],
+        "additional_publisher_fields": "",
+        "statement": "Compilers, interpreters and build tools (including CI/CD pipelines) that provide security features to improve executable file security are implemented and such security features are used.",
+        "section_path": [
+          "Guidelines for software development",
+          "Software development fundamentals",
+          "Build solution"
+        ],
+        "source": "https://www.cyber.gov.au/ism/2026-12/guidelines-for-software-development"
+      }
+    },
+    {
+      "op": "replace",
+      "control_id": "ISM-2060",
+      "december": {
+        "revision": 2,
+        "updated": "Dec-26",
+        "applicability": [
+          "NC",
+          "OS",
+          "P",
+          "S",
+          "TS"
+        ],
+        "additional_publisher_fields": "",
+        "statement": "Code reviews are utilised to ensure software components meet Secure by Design principles and practices as well as secure programming practices.",
+        "section_path": [
+          "Guidelines for software development",
+          "Software development fundamentals",
+          "Software security testing"
+        ],
+        "source": "https://www.cyber.gov.au/ism/2026-12/guidelines-for-software-development"
+      }
+    },
+    {
+      "op": "replace",
+      "control_id": "ISM-2118",
+      "december": {
+        "revision": 2,
+        "updated": "Dec-26",
+        "applicability": [
+          "NC",
+          "OS",
+          "P",
+          "S",
+          "TS"
+        ],
+        "additional_publisher_fields": "",
+        "statement": "Vulnerability assessments are conducted for systems prior to their deployment, including prior to the deployment of significant changes, and at least every six months thereafter.",
+        "section_path": [
+          "Guidelines for security assurance",
+          "Security assessments",
+          "Vulnerability assessments and penetration tests"
+        ],
+        "source": "https://www.cyber.gov.au/ism/2026-12/guidelines-for-security-assurance"
+      }
+    },
+    {
+      "op": "add",
+      "control_id": "ISM-2168",
+      "december": {
+        "revision": 0,
+        "updated": "Dec-26",
+        "applicability": [
+          "NC",
+          "OS",
+          "P",
+          "S",
+          "TS"
+        ],
+        "additional_publisher_fields": "",
+        "statement": "The AI models used in the delivery of services, including their versions, and a minimum notification period for any changes to them are documented in contractual arrangements with service providers.",
+        "section_path": [
+          "Guidelines for procurement and outsourcing",
+          "Managed services and cloud services",
+          "Contractual security requirements with service providers"
+        ],
+        "source": "https://www.cyber.gov.au/ism/2026-12/guidelines-for-procurement-and-outsourcing"
+      }
+    },
+    {
+      "op": "add",
+      "control_id": "ISM-2169",
+      "december": {
+        "revision": 0,
+        "updated": "Dec-26",
+        "applicability": [
+          "NC",
+          "OS",
+          "P",
+          "S",
+          "TS<"
+        ],
+        "additional_publisher_fields": "",
+        "statement": "AI applications are configured not to consent to the use of organisational data for training, fine-tuning or improving AI models.",
+        "section_path": [
+          "Guidelines for system hardening",
+          "User application hardening",
+          "Artificial intelligence applications"
+        ],
+        "source": "https://www.cyber.gov.au/ism/2026-12/guidelines-for-system-hardening"
+      }
+    },
+    {
+      "op": "add",
+      "control_id": "ISM-2170",
+      "december": {
+        "revision": 0,
+        "updated": "Dec-26",
+        "applicability": [
+          "NC",
+          "OS",
+          "P",
+          "S",
+          "TS"
+        ],
+        "additional_publisher_fields": "",
+        "statement": "Automated asset discovery is conducted from internal and external network perspectives, where applicable.",
+        "section_path": [
+          "Guidelines for system management",
+          "System administration",
+          "Automated asset identification"
+        ],
+        "source": "https://www.cyber.gov.au/ism/2026-12/guidelines-for-system-management"
+      }
+    },
+    {
+      "op": "add",
+      "control_id": "ISM-2171",
+      "december": {
+        "revision": 0,
+        "updated": "Dec-26",
+        "applicability": [
+          "NC",
+          "OS",
+          "P",
+          "S",
+          "TS"
+        ],
+        "additional_publisher_fields": "",
+        "statement": "Automated asset discovery results are centrally recorded and reconciled with applicable asset registers and other authoritative sources of asset information.",
+        "section_path": [
+          "Guidelines for system management",
+          "System administration",
+          "Automated asset identification"
+        ],
+        "source": "https://www.cyber.gov.au/ism/2026-12/guidelines-for-system-management"
+      }
+    },
+    {
+      "op": "add",
+      "control_id": "ISM-2172",
+      "december": {
+        "revision": 0,
+        "updated": "Dec-26",
+        "applicability": [
+          "NC",
+          "OS",
+          "P",
+          "S",
+          "TS"
+        ],
+        "additional_publisher_fields": "",
+        "statement": "Vulnerability management processes, and supporting vulnerability management procedures, are developed, implemented and maintained.",
+        "section_path": [
+          "Guidelines for system management",
+          "Vulnerability management",
+          "Vulnerability management processes and procedures"
+        ],
+        "source": "https://www.cyber.gov.au/ism/2026-12/guidelines-for-system-management"
+      }
+    },
+    {
+      "op": "add",
+      "control_id": "ISM-2173",
+      "december": {
+        "revision": 0,
+        "updated": "Dec-26",
+        "applicability": [
+          "NC",
+          "OS",
+          "P",
+          "S",
+          "TS"
+        ],
+        "additional_publisher_fields": "",
+        "statement": "Vulnerability remediation priorities are determined by considering:\n- evidence of active exploitation\n- whether working exploits are known to exist\n- vendor vulnerability severity ratings\n- preconditions for exploitation\n- business criticality and exposure of affected assets\n- existing security controls\n- contribution to credible attack paths\n- vulnerability response deadlines.",
+        "section_path": [
+          "Guidelines for system management",
+          "Vulnerability management",
+          "Determining vulnerability remediation priorities"
+        ],
+        "source": "https://www.cyber.gov.au/ism/2026-12/guidelines-for-system-management"
+      }
+    },
+    {
+      "op": "add",
+      "control_id": "ISM-2174",
+      "december": {
+        "revision": 0,
+        "updated": "Dec-26",
+        "applicability": [
+          "NC",
+          "OS",
+          "P",
+          "S",
+          "TS"
+        ],
+        "additional_publisher_fields": "",
+        "statement": "Vendor vulnerability severity ratings and vulnerability scoring systems are not used as the sole basis for determining vulnerability remediation priorities.",
+        "section_path": [
+          "Guidelines for system management",
+          "Vulnerability management",
+          "Determining vulnerability remediation priorities"
+        ],
+        "source": "https://www.cyber.gov.au/ism/2026-12/guidelines-for-system-management"
+      }
+    },
+    {
+      "op": "add",
+      "control_id": "ISM-2175",
+      "december": {
+        "revision": 0,
+        "updated": "Dec-26",
+        "applicability": [
+          "NC",
+          "OS",
+          "P",
+          "S",
+          "TS"
+        ],
+        "additional_publisher_fields": "",
+        "statement": "Where a vendor has not assigned a vulnerability severity rating, an organisation assesses and documents the vulnerability’s severity to determine the applicable vulnerability response timeframes.",
+        "section_path": [
+          "Guidelines for system management",
+          "Vulnerability management",
+          "Determining vulnerability remediation priorities"
+        ],
+        "source": "https://www.cyber.gov.au/ism/2026-12/guidelines-for-system-management"
+      }
+    },
+    {
+      "op": "add",
+      "control_id": "ISM-2176",
+      "december": {
+        "revision": 0,
+        "updated": "Dec-26",
+        "applicability": [
+          "NC",
+          "OS",
+          "P",
+          "S",
+          "TS"
+        ],
+        "additional_publisher_fields": "",
+        "statement": "Where multiple vulnerability response timeframes apply, the shortest applicable set of temporary mitigation and permanent remediation timeframes is used.",
+        "section_path": [
+          "Guidelines for system management",
+          "Vulnerability management",
+          "Vulnerability response timeframes"
+        ],
+        "source": "https://www.cyber.gov.au/ism/2026-12/guidelines-for-system-management"
+      }
+    },
+    {
+      "op": "add",
+      "control_id": "ISM-2177",
+      "december": {
+        "revision": 0,
+        "updated": "Dec-26",
+        "applicability": [
+          "NC",
+          "OS",
+          "P",
+          "S",
+          "TS"
+        ],
+        "additional_publisher_fields": "",
+        "statement": "When an event warrants an accelerated response, the accelerated vulnerability response timeframes supersede the previous timeframes without extending any existing deadline.",
+        "section_path": [
+          "Guidelines for system management",
+          "Vulnerability management",
+          "Vulnerability response timeframes"
+        ],
+        "source": "https://www.cyber.gov.au/ism/2026-12/guidelines-for-system-management"
+      }
+    },
+    {
+      "op": "add",
+      "control_id": "ISM-2178",
+      "december": {
+        "revision": 0,
+        "updated": "Dec-26",
+        "applicability": [
+          "NC",
+          "OS",
+          "P",
+          "S",
+          "TS"
+        ],
+        "additional_publisher_fields": "",
+        "statement": "Vulnerability response events are recognised from when an organisation becomes aware, or could reasonably be expected to become aware, of the relevant information.",
+        "section_path": [
+          "Guidelines for system management",
+          "Vulnerability management",
+          "Commencement of vulnerability response timeframes"
+        ],
+        "source": "https://www.cyber.gov.au/ism/2026-12/guidelines-for-system-management"
+      }
+    },
+    {
+      "op": "add",
+      "control_id": "ISM-2179",
+      "december": {
+        "revision": 0,
+        "updated": "Dec-26",
+        "applicability": [
+          "NC",
+          "OS",
+          "P",
+          "S",
+          "TS"
+        ],
+        "additional_publisher_fields": "",
+        "statement": "Temporary mitigation timeframes commence when exploitation of a vulnerability against an organisation is detected or reasonably suspected, when a working exploit is known to exist, or when a vulnerability is assessed as critical.",
+        "section_path": [
+          "Guidelines for system management",
+          "Vulnerability management",
+          "Commencement of vulnerability response timeframes"
+        ],
+        "source": "https://www.cyber.gov.au/ism/2026-12/guidelines-for-system-management"
+      }
+    },
+    {
+      "op": "add",
+      "control_id": "ISM-2180",
+      "december": {
+        "revision": 0,
+        "updated": "Dec-26",
+        "applicability": [
+          "NC",
+          "OS",
+          "P",
+          "S",
+          "TS"
+        ],
+        "additional_publisher_fields": "",
+        "statement": "Permanent remediation timeframes commence when suitable permanent remediation becomes available for a vulnerability affecting an organisation’s asset.",
+        "section_path": [
+          "Guidelines for system management",
+          "Vulnerability management",
+          "Commencement of vulnerability response timeframes"
+        ],
+        "source": "https://www.cyber.gov.au/ism/2026-12/guidelines-for-system-management"
+      }
+    },
+    {
+      "op": "add",
+      "control_id": "ISM-2181",
+      "december": {
+        "revision": 0,
+        "updated": "Dec-26",
+        "applicability": [
+          "NC",
+          "OS",
+          "P",
+          "S",
+          "TS"
+        ],
+        "additional_publisher_fields": "",
+        "statement": "When an event warrants an accelerated response, the accelerated temporary mitigation timeframes commence when the event occurs.",
+        "section_path": [
+          "Guidelines for system management",
+          "Vulnerability management",
+          "Commencement of vulnerability response timeframes"
+        ],
+        "source": "https://www.cyber.gov.au/ism/2026-12/guidelines-for-system-management"
+      }
+    },
+    {
+      "op": "add",
+      "control_id": "ISM-2182",
+      "december": {
+        "revision": 0,
+        "updated": "Dec-26",
+        "applicability": [
+          "NC",
+          "OS",
+          "P",
+          "S",
+          "TS"
+        ],
+        "additional_publisher_fields": "",
+        "statement": "When an event warrants an accelerated response, the accelerated permanent remediation timeframes commence when the event occurs or suitable permanent remediation becomes available, whichever is later.",
+        "section_path": [
+          "Guidelines for system management",
+          "Vulnerability management",
+          "Commencement of vulnerability response timeframes"
+        ],
+        "source": "https://www.cyber.gov.au/ism/2026-12/guidelines-for-system-management"
+      }
+    },
+    {
+      "op": "add",
+      "control_id": "ISM-2183",
+      "december": {
+        "revision": 0,
+        "updated": "Dec-26",
+        "applicability": [
+          "NC",
+          "OS",
+          "P",
+          "S",
+          "TS"
+        ],
+        "additional_publisher_fields": "",
+        "statement": "When exploitation of a vulnerability against an organisation is detected or reasonably suspected, temporary mitigation is applied within one hour, with permanent remediation applied within 24 hours.",
+        "section_path": [
+          "Guidelines for system management",
+          "Vulnerability management",
+          "Vulnerabilities being exploited against an organisation"
+        ],
+        "source": "https://www.cyber.gov.au/ism/2026-12/guidelines-for-system-management"
+      }
+    },
+    {
+      "op": "add",
+      "control_id": "ISM-2184",
+      "december": {
+        "revision": 0,
+        "updated": "Dec-26",
+        "applicability": [
+          "NC",
+          "OS",
+          "P",
+          "S",
+          "TS"
+        ],
+        "additional_publisher_fields": "",
+        "statement": "When exploitation of a vulnerability against an organisation is detected or reasonably suspected, potentially affected systems are investigated for indicators of compromise and other malicious activity.",
+        "section_path": [
+          "Guidelines for system management",
+          "Vulnerability management",
+          "Vulnerabilities being exploited against an organisation"
+        ],
+        "source": "https://www.cyber.gov.au/ism/2026-12/guidelines-for-system-management"
+      }
+    },
+    {
+      "op": "add",
+      "control_id": "ISM-2185",
+      "december": {
+        "revision": 0,
+        "updated": "Dec-26",
+        "applicability": [
+          "NC",
+          "OS",
+          "P",
+          "S",
+          "TS"
+        ],
+        "additional_publisher_fields": "",
+        "statement": "When a working exploit is known to exist for vulnerabilities in online services, internet-facing servers, internet-facing network devices and high-risk applications, temporary mitigation is applied within four hours, with permanent remediation applied within 24 hours.",
+        "section_path": [
+          "Guidelines for system management",
+          "Vulnerability management",
+          "Vulnerabilities with working exploits"
+        ],
+        "source": "https://www.cyber.gov.au/ism/2026-12/guidelines-for-system-management"
+      }
+    },
+    {
+      "op": "add",
+      "control_id": "ISM-2186",
+      "december": {
+        "revision": 0,
+        "updated": "Dec-26",
+        "applicability": [
+          "NC",
+          "OS",
+          "P",
+          "S",
+          "TS"
+        ],
+        "additional_publisher_fields": "",
+        "statement": "When a working exploit is known to exist for vulnerabilities in assets other than online services, internet-facing servers, internet-facing network devices and high-risk applications, temporary mitigation is applied within 24 hours, with permanent remediation applied within 48 hours.",
+        "section_path": [
+          "Guidelines for system management",
+          "Vulnerability management",
+          "Vulnerabilities with working exploits"
+        ],
+        "source": "https://www.cyber.gov.au/ism/2026-12/guidelines-for-system-management"
+      }
+    },
+    {
+      "op": "add",
+      "control_id": "ISM-2187",
+      "december": {
+        "revision": 0,
+        "updated": "Dec-26",
+        "applicability": [
+          "NC",
+          "OS",
+          "P",
+          "S",
+          "TS"
+        ],
+        "additional_publisher_fields": "",
+        "statement": "When no working exploit is known to exist for vulnerabilities assessed as critical in online services, internet-facing servers, internet-facing network devices and high-risk applications, temporary mitigation is applied within four hours, with permanent remediation applied within 48 hours.",
+        "section_path": [
+          "Guidelines for system management",
+          "Vulnerability management",
+          "Critical vulnerabilities without known working exploits"
+        ],
+        "source": "https://www.cyber.gov.au/ism/2026-12/guidelines-for-system-management"
+      }
+    },
+    {
+      "op": "add",
+      "control_id": "ISM-2188",
+      "december": {
+        "revision": 0,
+        "updated": "Dec-26",
+        "applicability": [
+          "NC",
+          "OS",
+          "P",
+          "S",
+          "TS"
+        ],
+        "additional_publisher_fields": "",
+        "statement": "When no working exploit is known to exist for vulnerabilities assessed as critical in assets other than online services, internet-facing servers, internet-facing network devices and high-risk applications, permanent remediation is applied within seven days.",
+        "section_path": [
+          "Guidelines for system management",
+          "Vulnerability management",
+          "Critical vulnerabilities without known working exploits"
+        ],
+        "source": "https://www.cyber.gov.au/ism/2026-12/guidelines-for-system-management"
+      }
+    },
+    {
+      "op": "add",
+      "control_id": "ISM-2189",
+      "december": {
+        "revision": 0,
+        "updated": "Dec-26",
+        "applicability": [
+          "NC",
+          "OS",
+          "P",
+          "S",
+          "TS"
+        ],
+        "additional_publisher_fields": "",
+        "statement": "When no working exploit is known to exist for vulnerabilities assessed as non-critical in online services, internet-facing servers, internet-facing network devices and high-risk applications, permanent remediation is applied within seven days.",
+        "section_path": [
+          "Guidelines for system management",
+          "Vulnerability management",
+          "Non-critical vulnerabilities without known working exploits"
+        ],
+        "source": "https://www.cyber.gov.au/ism/2026-12/guidelines-for-system-management"
+      }
+    },
+    {
+      "op": "add",
+      "control_id": "ISM-2190",
+      "december": {
+        "revision": 0,
+        "updated": "Dec-26",
+        "applicability": [
+          "NC",
+          "OS",
+          "P",
+          "S",
+          "TS"
+        ],
+        "additional_publisher_fields": "",
+        "statement": "When no working exploit is known to exist for vulnerabilities assessed as non-critical in assets other than online services, internet-facing servers, internet-facing network devices and high-risk applications, permanent remediation is applied within two weeks.",
+        "section_path": [
+          "Guidelines for system management",
+          "Vulnerability management",
+          "Non-critical vulnerabilities without known working exploits"
+        ],
+        "source": "https://www.cyber.gov.au/ism/2026-12/guidelines-for-system-management"
+      }
+    },
+    {
+      "op": "add",
+      "control_id": "ISM-2191",
+      "december": {
+        "revision": 0,
+        "updated": "Dec-26",
+        "applicability": [
+          "NC",
+          "OS",
+          "P",
+          "S",
+          "TS"
+        ],
+        "additional_publisher_fields": "",
+        "statement": "Credible attack paths that could result in compromise of critical servers, high-value servers, administrative infrastructure or high-value data and that originate from the internet or involve high-risk applications are mitigated within four hours of identification.",
+        "section_path": [
+          "Guidelines for system management",
+          "Vulnerability management",
+          "Vulnerabilities that contribute to credible attack paths"
+        ],
+        "source": "https://www.cyber.gov.au/ism/2026-12/guidelines-for-system-management"
+      }
+    },
+    {
+      "op": "add",
+      "control_id": "ISM-2192",
+      "december": {
+        "revision": 0,
+        "updated": "Dec-26",
+        "applicability": [
+          "NC",
+          "OS",
+          "P",
+          "S",
+          "TS"
+        ],
+        "additional_publisher_fields": "",
+        "statement": "Credible attack paths that could result in compromise of critical servers, high-value servers, administrative infrastructure or high-value data but neither originate from the internet nor involve high-risk applications are mitigated within 24 hours of identification.",
+        "section_path": [
+          "Guidelines for system management",
+          "Vulnerability management",
+          "Vulnerabilities that contribute to credible attack paths"
+        ],
+        "source": "https://www.cyber.gov.au/ism/2026-12/guidelines-for-system-management"
+      }
+    },
+    {
+      "op": "add",
+      "control_id": "ISM-2193",
+      "december": {
+        "revision": 0,
+        "updated": "Dec-26",
+        "applicability": [
+          "NC",
+          "OS",
+          "P",
+          "S",
+          "TS"
+        ],
+        "additional_publisher_fields": "",
+        "statement": "When permanent remediation is not available, an ongoing mitigation is applied within a period equivalent to the applicable permanent remediation timeframe, measured from when an organisation becomes aware, or could reasonably be expected to become aware, that an asset is exposed to the vulnerability.",
+        "section_path": [
+          "Guidelines for system management",
+          "Vulnerability management",
+          "Vulnerabilities without permanent remediations"
+        ],
+        "source": "https://www.cyber.gov.au/ism/2026-12/guidelines-for-system-management"
+      }
+    },
+    {
+      "op": "add",
+      "control_id": "ISM-2194",
+      "december": {
+        "revision": 0,
+        "updated": "Dec-26",
+        "applicability": [
+          "NC",
+          "OS",
+          "P",
+          "S",
+          "TS"
+        ],
+        "additional_publisher_fields": "",
+        "statement": "When an event warrants an accelerated response and permanent remediation is unavailable, an ongoing mitigation is applied within a period equivalent to the accelerated permanent remediation timeframe, measured from when the event occurs and without extending any existing deadline.",
+        "section_path": [
+          "Guidelines for system management",
+          "Vulnerability management",
+          "Vulnerabilities without permanent remediations"
+        ],
+        "source": "https://www.cyber.gov.au/ism/2026-12/guidelines-for-system-management"
+      }
+    },
+    {
+      "op": "add",
+      "control_id": "ISM-2195",
+      "december": {
+        "revision": 0,
+        "updated": "Dec-26",
+        "applicability": [
+          "NC",
+          "OS",
+          "P",
+          "S",
+          "TS"
+        ],
+        "additional_publisher_fields": "",
+        "statement": "Temporary mitigations and permanent remediations are verified for effectiveness using a suitable technical mechanism.",
+        "section_path": [
+          "Guidelines for system management",
+          "Vulnerability management",
+          "Verifying vulnerability mitigations and remediations"
+        ],
+        "source": "https://www.cyber.gov.au/ism/2026-12/guidelines-for-system-management"
+      }
+    },
+    {
+      "op": "add",
+      "control_id": "ISM-2196",
+      "december": {
+        "revision": 0,
+        "updated": "Dec-26",
+        "applicability": [
+          "NC",
+          "OS",
+          "P",
+          "S",
+          "TS"
+        ],
+        "additional_publisher_fields": "",
+        "statement": "Ongoing mitigations are verified for effectiveness using a suitable technical mechanism when implemented and periodically thereafter.",
+        "section_path": [
+          "Guidelines for system management",
+          "Vulnerability management",
+          "Verifying vulnerability mitigations and remediations"
+        ],
+        "source": "https://www.cyber.gov.au/ism/2026-12/guidelines-for-system-management"
+      }
+    },
+    {
+      "op": "add",
+      "control_id": "ISM-2197",
+      "december": {
+        "revision": 0,
+        "updated": "Dec-26",
+        "applicability": [
+          "NC",
+          "OS",
+          "P",
+          "S",
+          "TS"
+        ],
+        "additional_publisher_fields": "",
+        "statement": "Temporary mitigations are verified for effectiveness within the applicable temporary mitigation timeframe.",
+        "section_path": [
+          "Guidelines for system management",
+          "Vulnerability management",
+          "Verifying vulnerability mitigations and remediations"
+        ],
+        "source": "https://www.cyber.gov.au/ism/2026-12/guidelines-for-system-management"
+      }
+    },
+    {
+      "op": "add",
+      "control_id": "ISM-2198",
+      "december": {
+        "revision": 0,
+        "updated": "Dec-26",
+        "applicability": [
+          "NC",
+          "OS",
+          "P",
+          "S",
+          "TS"
+        ],
+        "additional_publisher_fields": "",
+        "statement": "Permanent remediations are verified for effectiveness within the applicable permanent remediation timeframe.",
+        "section_path": [
+          "Guidelines for system management",
+          "Vulnerability management",
+          "Verifying vulnerability mitigations and remediations"
+        ],
+        "source": "https://www.cyber.gov.au/ism/2026-12/guidelines-for-system-management"
+      }
+    },
+    {
+      "op": "add",
+      "control_id": "ISM-2199",
+      "december": {
+        "revision": 0,
+        "updated": "Dec-26",
+        "applicability": [
+          "NC",
+          "OS",
+          "P",
+          "S",
+          "TS"
+        ],
+        "additional_publisher_fields": "",
+        "statement": "Where vulnerabilities materially contribute to credible attack paths, verification is completed within the applicable vulnerability response timeframe and confirms that the relevant attack paths have been removed or sufficiently constrained.",
+        "section_path": [
+          "Guidelines for system management",
+          "Vulnerability management",
+          "Verifying vulnerability mitigations and remediations"
+        ],
+        "source": "https://www.cyber.gov.au/ism/2026-12/guidelines-for-system-management"
+      }
+    },
+    {
+      "op": "add",
+      "control_id": "ISM-2200",
+      "december": {
+        "revision": 0,
+        "updated": "Dec-26",
+        "applicability": [
+          "NC",
+          "OS",
+          "P",
+          "S",
+          "TS"
+        ],
+        "additional_publisher_fields": "",
+        "statement": "Vulnerabilities remain subject to vulnerability management processes and procedures following successful temporary or ongoing mitigation until permanent remediation has been verified for effectiveness.",
+        "section_path": [
+          "Guidelines for system management",
+          "Vulnerability management",
+          "Verifying vulnerability mitigations and remediations"
+        ],
+        "source": "https://www.cyber.gov.au/ism/2026-12/guidelines-for-system-management"
+      }
+    },
+    {
+      "op": "add",
+      "control_id": "ISM-2201",
+      "december": {
+        "revision": 0,
+        "updated": "Dec-26",
+        "applicability": [
+          "NC",
+          "OS",
+          "P",
+          "S",
+          "TS"
+        ],
+        "additional_publisher_fields": "",
+        "statement": "Vulnerability scanning is conducted from internal and external network perspectives, where applicable.",
+        "section_path": [
+          "Guidelines for security assurance",
+          "Security assessments",
+          "Vulnerability scanning"
+        ],
+        "source": "https://www.cyber.gov.au/ism/2026-12/guidelines-for-security-assurance"
+      }
+    },
+    {
+      "op": "add",
+      "control_id": "ISM-2202",
+      "december": {
+        "revision": 0,
+        "updated": "Dec-26",
+        "applicability": [
+          "NC",
+          "OS",
+          "P",
+          "S",
+          "TS"
+        ],
+        "additional_publisher_fields": "",
+        "statement": "A vulnerability scanner is used at least daily to identify known vulnerabilities in online services, internet-facing servers, internet-facing network devices and high-risk applications.",
+        "section_path": [
+          "Guidelines for security assurance",
+          "Security assessments",
+          "Vulnerability scanning"
+        ],
+        "source": "https://www.cyber.gov.au/ism/2026-12/guidelines-for-security-assurance"
+      }
+    },
+    {
+      "op": "add",
+      "control_id": "ISM-2203",
+      "december": {
+        "revision": 0,
+        "updated": "Dec-26",
+        "applicability": [
+          "NC",
+          "OS",
+          "P",
+          "S",
+          "TS"
+        ],
+        "additional_publisher_fields": "",
+        "statement": "A vulnerability scanner is used at least weekly to identify known vulnerabilities in assets other than online services, internet-facing servers, internet-facing network devices and high-risk applications.",
+        "section_path": [
+          "Guidelines for security assurance",
+          "Security assessments",
+          "Vulnerability scanning"
+        ],
+        "source": "https://www.cyber.gov.au/ism/2026-12/guidelines-for-security-assurance"
+      }
+    },
+    {
+      "op": "add",
+      "control_id": "ISM-2204",
+      "december": {
+        "revision": 0,
+        "updated": "Dec-26",
+        "applicability": [
+          "NC",
+          "OS",
+          "P",
+          "S",
+          "TS"
+        ],
+        "additional_publisher_fields": "",
+        "statement": "When new vulnerability information or cyber threat intelligence indicates that an accelerated vulnerability response may be required, targeted vulnerability identification activities are conducted in a sufficiently prompt manner to support applicable vulnerability response timeframes.",
+        "section_path": [
+          "Guidelines for security assurance",
+          "Security assessments",
+          "Vulnerability scanning"
+        ],
+        "source": "https://www.cyber.gov.au/ism/2026-12/guidelines-for-security-assurance"
+      }
+    },
+    {
+      "op": "add",
+      "control_id": "ISM-2205",
+      "december": {
+        "revision": 0,
+        "updated": "Dec-26",
+        "applicability": [
+          "NC",
+          "OS",
+          "P",
+          "S",
+          "TS"
+        ],
+        "additional_publisher_fields": "",
+        "statement": "Automated methods are used at least daily to identify credible attack paths to critical servers, high-value servers, administrative infrastructure or high-value data.",
+        "section_path": [
+          "Guidelines for security assurance",
+          "Security assessments",
+          "Attack-path analysis"
+        ],
+        "source": "https://www.cyber.gov.au/ism/2026-12/guidelines-for-security-assurance"
+      }
+    },
+    {
+      "op": "add",
+      "control_id": "ISM-2206",
+      "december": {
+        "revision": 0,
+        "updated": "Dec-26",
+        "applicability": [
+          "NC",
+          "OS",
+          "P",
+          "S",
+          "TS"
+        ],
+        "additional_publisher_fields": "",
+        "statement": "Attack-path analysis considers vulnerabilities, insecure configurations, credentials, authentication mechanisms, privileges, trust relationships, network reachability and exposure to untrusted networks.",
+        "section_path": [
+          "Guidelines for security assurance",
+          "Security assessments",
+          "Attack-path analysis"
+        ],
+        "source": "https://www.cyber.gov.au/ism/2026-12/guidelines-for-security-assurance"
+      }
+    },
+    {
+      "op": "add",
+      "control_id": "ISM-2207",
+      "december": {
+        "revision": 0,
+        "updated": "Dec-26",
+        "applicability": [
+          "NC",
+          "OS",
+          "P",
+          "S",
+          "TS"
+        ],
+        "additional_publisher_fields": "",
+        "statement": "Credible attack paths that originate from the internet or involve high-risk applications or other likely points of initial access are identified.",
+        "section_path": [
+          "Guidelines for security assurance",
+          "Security assessments",
+          "Attack-path analysis"
+        ],
+        "source": "https://www.cyber.gov.au/ism/2026-12/guidelines-for-security-assurance"
+      }
+    },
+    {
+      "op": "add",
+      "control_id": "ISM-2208",
+      "december": {
+        "revision": 0,
+        "updated": "Dec-26",
+        "applicability": [
+          "NC",
+          "OS",
+          "P",
+          "S",
+          "TS"
+        ],
+        "additional_publisher_fields": "",
+        "statement": "Attack-path analysis is repeated as soon as practicable following material system configuration changes or the identification of new vulnerability information or cyber threat intelligence that could materially affect the viability of credible attack paths or the likelihood of their use.",
+        "section_path": [
+          "Guidelines for security assurance",
+          "Security assessments",
+          "Attack-path analysis"
+        ],
+        "source": "https://www.cyber.gov.au/ism/2026-12/guidelines-for-security-assurance"
+      }
+    },
+    {
+      "op": "add",
+      "control_id": "ISM-2209",
+      "december": {
+        "revision": 0,
+        "updated": "Dec-26",
+        "applicability": [
+          "NC",
+          "OS",
+          "P",
+          "S",
+          "TS"
+        ],
+        "additional_publisher_fields": "",
+        "statement": "Penetration tests are conducted for systems prior to their deployment, including prior to the deployment of significant changes, and at least every six months thereafter.",
+        "section_path": [
+          "Guidelines for security assurance",
+          "Security assessments",
+          "Vulnerability assessments and penetration tests"
+        ],
+        "source": "https://www.cyber.gov.au/ism/2026-12/guidelines-for-security-assurance"
+      }
+    },
+    {
+      "op": "add",
+      "control_id": "ISM-2210",
+      "december": {
+        "revision": 0,
+        "updated": "Dec-26",
+        "applicability": [
+          "NC",
+          "OS",
+          "P",
+          "S",
+          "TS"
+        ],
+        "additional_publisher_fields": "",
+        "statement": "CI/CD pipeline definitions are maintained as version-controlled source code and any changes to them are subject to the same review and approval requirements as changes to application source code.",
+        "section_path": [
+          "Guidelines for software development",
+          "Software development fundamentals",
+          "Continuous integration and continuous delivery pipelines"
+        ],
+        "source": "https://www.cyber.gov.au/ism/2026-12/guidelines-for-software-development"
+      }
+    },
+    {
+      "op": "add",
+      "control_id": "ISM-2211",
+      "december": {
+        "revision": 0,
+        "updated": "Dec-26",
+        "applicability": [
+          "NC",
+          "OS",
+          "P",
+          "S",
+          "TS"
+        ],
+        "additional_publisher_fields": "",
+        "statement": "CI/CD pipeline execution uses approved CI/CD pipeline definitions, with CI/CD pipeline control logic protected from unauthorised modification before and during execution.",
+        "section_path": [
+          "Guidelines for software development",
+          "Software development fundamentals",
+          "Continuous integration and continuous delivery pipelines"
+        ],
+        "source": "https://www.cyber.gov.au/ism/2026-12/guidelines-for-software-development"
+      }
+    },
+    {
+      "op": "add",
+      "control_id": "ISM-2212",
+      "december": {
+        "revision": 0,
+        "updated": "Dec-26",
+        "applicability": [
+          "NC",
+          "OS",
+          "P",
+          "S",
+          "TS"
+        ],
+        "additional_publisher_fields": "",
+        "statement": "CI/CD pipeline execution is initiated only by authorised identities, approved systems or verified triggering events from approved sources.",
+        "section_path": [
+          "Guidelines for software development",
+          "Software development fundamentals",
+          "Continuous integration and continuous delivery pipelines"
+        ],
+        "source": "https://www.cyber.gov.au/ism/2026-12/guidelines-for-software-development"
+      }
+    },
+    {
+      "op": "add",
+      "control_id": "ISM-2213",
+      "december": {
+        "revision": 0,
+        "updated": "Dec-26",
+        "applicability": [
+          "NC",
+          "OS",
+          "P",
+          "S",
+          "TS"
+        ],
+        "additional_publisher_fields": "",
+        "statement": "CI/CD pipelines that have access to production secrets, signing keys or deployment infrastructure are only triggered against code that has been tested, reviewed and approved, and are prevented from executing against code from untrusted sources.",
+        "section_path": [
+          "Guidelines for software development",
+          "Software development fundamentals",
+          "Continuous integration and continuous delivery pipelines"
+        ],
+        "source": "https://www.cyber.gov.au/ism/2026-12/guidelines-for-software-development"
+      }
+    },
+    {
+      "op": "add",
+      "control_id": "ISM-2214",
+      "december": {
+        "revision": 0,
+        "updated": "Dec-26",
+        "applicability": [
+          "NC",
+          "OS",
+          "P",
+          "S",
+          "TS"
+        ],
+        "additional_publisher_fields": "",
+        "statement": "CI/CD pipelines enforce their approved sequence of CI/CD pipeline activities and prevent unauthorised bypass or out-of-sequence execution of required security verification, approval or deployment stages.",
+        "section_path": [
+          "Guidelines for software development",
+          "Software development fundamentals",
+          "Continuous integration and continuous delivery pipelines"
+        ],
+        "source": "https://www.cyber.gov.au/ism/2026-12/guidelines-for-software-development"
+      }
+    },
+    {
+      "op": "add",
+      "control_id": "ISM-2215",
+      "december": {
+        "revision": 0,
+        "updated": "Dec-26",
+        "applicability": [
+          "NC",
+          "OS",
+          "P",
+          "S",
+          "TS"
+        ],
+        "additional_publisher_fields": "",
+        "statement": "Any emergency bypass or out-of-sequence execution of required CI/CD pipeline stages is explicitly authorised, time-limited, logged, subject to compensating security controls and reviewed after use.",
+        "section_path": [
+          "Guidelines for software development",
+          "Software development fundamentals",
+          "Continuous integration and continuous delivery pipelines"
+        ],
+        "source": "https://www.cyber.gov.au/ism/2026-12/guidelines-for-software-development"
+      }
+    },
+    {
+      "op": "add",
+      "control_id": "ISM-2216",
+      "december": {
+        "revision": 0,
+        "updated": "Dec-26",
+        "applicability": [
+          "NC",
+          "OS",
+          "P",
+          "S",
+          "TS"
+        ],
+        "additional_publisher_fields": "",
+        "statement": "CI/CD pipelines execute each build in an ephemeral build environment that is provisioned for that build and destroyed upon completion, failure or cancellation.",
+        "section_path": [
+          "Guidelines for software development",
+          "Software development fundamentals",
+          "Continuous integration and continuous delivery pipelines"
+        ],
+        "source": "https://www.cyber.gov.au/ism/2026-12/guidelines-for-software-development"
+      }
+    },
+    {
+      "op": "add",
+      "control_id": "ISM-2217",
+      "december": {
+        "revision": 0,
+        "updated": "Dec-26",
+        "applicability": [
+          "NC",
+          "OS",
+          "P",
+          "S",
+          "TS"
+        ],
+        "additional_publisher_fields": "",
+        "statement": "Execution environments for CI/CD pipelines are isolated from the CI/CD control plane, underlying execution infrastructure and other execution environments.",
+        "section_path": [
+          "Guidelines for software development",
+          "Software development fundamentals",
+          "Continuous integration and continuous delivery pipelines"
+        ],
+        "source": "https://www.cyber.gov.au/ism/2026-12/guidelines-for-software-development"
+      }
+    },
+    {
+      "op": "add",
+      "control_id": "ISM-2218",
+      "december": {
+        "revision": 0,
+        "updated": "Dec-26",
+        "applicability": [
+          "NC",
+          "OS",
+          "P",
+          "S",
+          "TS"
+        ],
+        "additional_publisher_fields": "",
+        "statement": "Execution environments for CI/CD pipelines are restricted to the network access required for each CI/CD pipeline activity being performed.",
+        "section_path": [
+          "Guidelines for software development",
+          "Software development fundamentals",
+          "Continuous integration and continuous delivery pipelines"
+        ],
+        "source": "https://www.cyber.gov.au/ism/2026-12/guidelines-for-software-development"
+      }
+    },
+    {
+      "op": "add",
+      "control_id": "ISM-2219",
+      "december": {
+        "revision": 0,
+        "updated": "Dec-26",
+        "applicability": [
+          "NC",
+          "OS",
+          "P",
+          "S",
+          "TS"
+        ],
+        "additional_publisher_fields": "",
+        "statement": "Where CI/CD pipeline activities operate at different classifications or trust levels, access boundaries are enforced to prevent data, credentials, artefacts and execution state from being accessed or modified across those boundaries unless explicitly authorised.",
+        "section_path": [
+          "Guidelines for software development",
+          "Software development fundamentals",
+          "Continuous integration and continuous delivery pipelines"
+        ],
+        "source": "https://www.cyber.gov.au/ism/2026-12/guidelines-for-software-development"
+      }
+    },
+    {
+      "op": "add",
+      "control_id": "ISM-2220",
+      "december": {
+        "revision": 0,
+        "updated": "Dec-26",
+        "applicability": [
+          "NC",
+          "OS",
+          "P",
+          "S",
+          "TS"
+        ],
+        "additional_publisher_fields": "",
+        "statement": "Third-party actions, reusable workflows, plugins and other externally sourced components used within CI/CD pipelines are obtained from trustworthy sources, authorised before use and pinned to approved component versions in a manner that prevents referenced content from changing without approval.",
+        "section_path": [
+          "Guidelines for software development",
+          "Software development fundamentals",
+          "Continuous integration and continuous delivery pipelines"
+        ],
+        "source": "https://www.cyber.gov.au/ism/2026-12/guidelines-for-software-development"
+      }
+    },
+    {
+      "op": "add",
+      "control_id": "ISM-2221",
+      "december": {
+        "revision": 0,
+        "updated": "Dec-26",
+        "applicability": [
+          "NC",
+          "OS",
+          "P",
+          "S",
+          "TS"
+        ],
+        "additional_publisher_fields": "",
+        "statement": "The integrity and continued trustworthiness of third-party actions, reusable workflows, plugins and other externally sourced components used within CI/CD pipelines are verified before use and regularly thereafter, including following material changes, changes in ownership or maintenance arrangements, the disclosure of vulnerabilities or suspected compromise.",
+        "section_path": [
+          "Guidelines for software development",
+          "Software development fundamentals",
+          "Continuous integration and continuous delivery pipelines"
+        ],
+        "source": "https://www.cyber.gov.au/ism/2026-12/guidelines-for-software-development"
+      }
+    },
+    {
+      "op": "add",
+      "control_id": "ISM-2222",
+      "december": {
+        "revision": 0,
+        "updated": "Dec-26",
+        "applicability": [
+          "NC",
+          "OS",
+          "P",
+          "S",
+          "TS"
+        ],
+        "additional_publisher_fields": "",
+        "statement": "Before changes to source code are merged into branches designated for release or integration, they are reviewed and approved by an authorised reviewer other than the entity that made the changes.",
+        "section_path": [
+          "Guidelines for software development",
+          "Software development fundamentals",
+          "Continuous integration and continuous delivery pipelines"
+        ],
+        "source": "https://www.cyber.gov.au/ism/2026-12/guidelines-for-software-development"
+      }
+    },
+    {
+      "op": "add",
+      "control_id": "ISM-2223",
+      "december": {
+        "revision": 0,
+        "updated": "Dec-26",
+        "applicability": [
+          "NC",
+          "OS",
+          "P",
+          "S",
+          "TS"
+        ],
+        "additional_publisher_fields": "",
+        "statement": "All signing operations performed as part of software release processes are centrally logged and monitored for anomalous activity.",
+        "section_path": [
+          "Guidelines for software development",
+          "Software development fundamentals",
+          "Continuous integration and continuous delivery pipelines"
+        ],
+        "source": "https://www.cyber.gov.au/ism/2026-12/guidelines-for-software-development"
+      }
+    },
+    {
+      "op": "add",
+      "control_id": "ISM-2224",
+      "december": {
+        "revision": 0,
+        "updated": "Dec-26",
+        "applicability": [
+          "NC",
+          "OS",
+          "P",
+          "S",
+          "TS"
+        ],
+        "additional_publisher_fields": "",
+        "statement": "Production deployments performed by CI/CD pipelines cannot be authorised solely by the initiator of the deployment or an entity that made any of the changes being deployed.",
+        "section_path": [
+          "Guidelines for software development",
+          "Software development fundamentals",
+          "Continuous integration and continuous delivery pipelines"
+        ],
+        "source": "https://www.cyber.gov.au/ism/2026-12/guidelines-for-software-development"
+      }
+    },
+    {
+      "op": "add",
+      "control_id": "ISM-2225",
+      "december": {
+        "revision": 0,
+        "updated": "Dec-26",
+        "applicability": [
+          "NC",
+          "OS",
+          "P",
+          "S",
+          "TS"
+        ],
+        "additional_publisher_fields": "",
+        "statement": "User accounts and credentials used by CI/CD pipelines are scoped to the minimum privileges required for each discrete automated task, with short-lived dynamically issued credentials used in preference to long-lived static credentials.",
+        "section_path": [
+          "Guidelines for software development",
+          "Software development fundamentals",
+          "Continuous integration and continuous delivery pipeline credential and secret management"
+        ],
+        "source": "https://www.cyber.gov.au/ism/2026-12/guidelines-for-software-development"
+      }
+    },
+    {
+      "op": "add",
+      "control_id": "ISM-2226",
+      "december": {
+        "revision": 0,
+        "updated": "Dec-26",
+        "applicability": [
+          "NC",
+          "OS",
+          "P",
+          "S",
+          "TS"
+        ],
+        "additional_publisher_fields": "",
+        "statement": "Credentials and secrets used by CI/CD pipelines are made available only to the discrete automated tasks for which they are required.",
+        "section_path": [
+          "Guidelines for software development",
+          "Software development fundamentals",
+          "Continuous integration and continuous delivery pipeline credential and secret management"
+        ],
+        "source": "https://www.cyber.gov.au/ism/2026-12/guidelines-for-software-development"
+      }
+    },
+    {
+      "op": "add",
+      "control_id": "ISM-2227",
+      "december": {
+        "revision": 0,
+        "updated": "Dec-26",
+        "applicability": [
+          "NC",
+          "OS",
+          "P",
+          "S",
+          "TS"
+        ],
+        "additional_publisher_fields": "",
+        "statement": "User accounts and credentials used by CI/CD pipelines are constrained to approved execution environments.",
+        "section_path": [
+          "Guidelines for software development",
+          "Software development fundamentals",
+          "Continuous integration and continuous delivery pipeline credential and secret management"
+        ],
+        "source": "https://www.cyber.gov.au/ism/2026-12/guidelines-for-software-development"
+      }
+    },
+    {
+      "op": "add",
+      "control_id": "ISM-2228",
+      "december": {
+        "revision": 0,
+        "updated": "Dec-26",
+        "applicability": [
+          "NC",
+          "OS",
+          "P",
+          "S",
+          "TS"
+        ],
+        "additional_publisher_fields": "",
+        "statement": "CI/CD pipelines that use stored secrets have them rotated at least every 90 days or immediately upon suspected compromise.",
+        "section_path": [
+          "Guidelines for software development",
+          "Software development fundamentals",
+          "Continuous integration and continuous delivery pipeline credential and secret management"
+        ],
+        "source": "https://www.cyber.gov.au/ism/2026-12/guidelines-for-software-development"
+      }
+    },
+    {
+      "op": "add",
+      "control_id": "ISM-2229",
+      "december": {
+        "revision": 0,
+        "updated": "Dec-26",
+        "applicability": [
+          "NC",
+          "OS",
+          "P",
+          "S",
+          "TS"
+        ],
+        "additional_publisher_fields": "",
+        "statement": "CI/CD pipeline execution outputs, including logs and artefacts, do not disclose credentials or secrets used during execution.",
+        "section_path": [
+          "Guidelines for software development",
+          "Software development fundamentals",
+          "Continuous integration and continuous delivery pipeline credential and secret management"
+        ],
+        "source": "https://www.cyber.gov.au/ism/2026-12/guidelines-for-software-development"
+      }
+    },
+    {
+      "op": "add",
+      "control_id": "ISM-2230",
+      "december": {
+        "revision": 0,
+        "updated": "Dec-26",
+        "applicability": [
+          "NC",
+          "OS",
+          "P",
+          "S",
+          "TS"
+        ],
+        "additional_publisher_fields": "",
+        "statement": "The authoritative source for software prevents the import of third-party software artefacts published within the previous 24 hours, unless required for urgent vulnerability response activities.",
+        "section_path": [
+          "Guidelines for software development",
+          "Software development fundamentals",
+          "Software artefacts"
+        ],
+        "source": "https://www.cyber.gov.au/ism/2026-12/guidelines-for-software-development"
+      }
+    },
+    {
+      "op": "add",
+      "control_id": "ISM-2231",
+      "december": {
+        "revision": 0,
+        "updated": "Dec-26",
+        "applicability": [
+          "NC",
+          "OS",
+          "P",
+          "S",
+          "TS"
+        ],
+        "additional_publisher_fields": "",
+        "statement": "Authoritative DNS zones for an organisation’s principal domains are signed using DNSSEC.",
+        "section_path": [
+          "Guidelines for networking",
+          "Network design and configuration",
+          "Domain Name System Security Extensions"
+        ],
+        "source": "https://www.cyber.gov.au/ism/2026-12/guidelines-for-networking"
+      }
+    },
+    {
+      "op": "add",
+      "control_id": "ISM-2232",
+      "december": {
+        "revision": 0,
+        "updated": "Dec-26",
+        "applicability": [
+          "NC",
+          "OS",
+          "P",
+          "S",
+          "TS"
+        ],
+        "additional_publisher_fields": "",
+        "statement": "Recursive DNS resolvers perform DNSSEC validation.",
+        "section_path": [
+          "Guidelines for networking",
+          "Network design and configuration",
+          "Domain Name System Security Extensions"
+        ],
+        "source": "https://www.cyber.gov.au/ism/2026-12/guidelines-for-networking"
+      }
+    },
+    {
+      "op": "add",
+      "control_id": "ISM-2233",
+      "december": {
+        "revision": 0,
+        "updated": "Dec-26",
+        "applicability": [
+          "NC",
+          "OS",
+          "P",
+          "S",
+          "TS"
+        ],
+        "additional_publisher_fields": "",
+        "statement": "Recursive DNS resolvers fail name resolution when DNSSEC validation fails.",
+        "section_path": [
+          "Guidelines for networking",
+          "Network design and configuration",
+          "Domain Name System Security Extensions"
+        ],
+        "source": "https://www.cyber.gov.au/ism/2026-12/guidelines-for-networking"
+      }
+    }
+  ]
+}

@@ -166,6 +166,8 @@ const fetchDatabase = async (
 };
 
 const createExecutor = (db: Database): QueryExecutor => ({
+  hasProvisionalLabel:
+    db.selectValue("SELECT 1 FROM pragma_table_info('catalog_versions') WHERE name = 'provisional_label'") === 1,
   all: async <T extends Record<string, unknown>>(sql: string, bind): Promise<T[]> => db.selectObjects(sql, bind) as T[],
 });
 

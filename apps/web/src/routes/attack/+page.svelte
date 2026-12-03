@@ -108,11 +108,6 @@
     requestAnimationFrame(() => document.querySelector<HTMLElement>("[data-technique-detail]")?.focus());
   }
 
-  function controlHref(controlId: string): string {
-    const params = new URLSearchParams({ framework: "ism", id: controlId, tab: "attack" });
-    return `${base}/explorer/?${params}`;
-  }
-
   onMount(() => {
     let mounted = true;
     let closeClient: (() => Promise<void>) | null = null;
@@ -310,11 +305,11 @@
                       <section class="control-list" aria-label={`Reviewed ISM controls enabling ${mitigation.name}`}>
                         <h5 class="control-list-label">Reviewed ISM controls enabling this mitigation</h5>
                         {#each mitigation.controls as control}
-                          <a class="control-card" href={controlHref(control.controlId)}>
+                          <div class="control-card">
                             <span class="control-title"><strong>{control.displayId}</strong>{#if control.title} · {control.title}{/if}</span>
                             {#if control.statement}<span class="control-statement">{control.statement}</span>{/if}
-                            <span class="control-meta"><span class={`function ${control.securityFunction}`}>{control.securityFunction}</span><span>{control.confidence} confidence</span><span aria-hidden="true">Open in Explorer →</span></span>
-                          </a>
+                            <span class="control-meta"><span class={`function ${control.securityFunction}`}>{control.securityFunction}</span><span>{control.confidence} confidence</span></span>
+                          </div>
                         {/each}
                       </section>
                     {/if}
@@ -412,13 +407,11 @@
   .control-empty { margin: 12px 0 0; padding-top: 10px; border-top: 1px solid var(--border); font-size: 10px; }
   .control-list { display: grid; gap: 6px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border); }
   .control-list-label { margin-bottom: 2px; font-weight: 700; }
-  .control-card { display: grid; gap: 5px; padding: 10px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg-card); color: inherit; text-decoration: none; }
-  .control-card:hover { border-color: var(--accent-border); }
+  .control-card { display: grid; gap: 5px; padding: 10px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg-card); }
   .control-title { color: var(--text); font-size: 11px; }
   .control-title strong { color: var(--accent-text); font-family: var(--font-mono); }
   .control-statement { color: var(--text-mid); font-size: 10px; line-height: 1.5; }
   .control-meta { display: flex; flex-wrap: wrap; gap: 6px; color: var(--text-dim); font-size: 9px; }
-  .control-meta > span:last-child { margin-left: auto; color: var(--accent-text); }
   .function { font-weight: 700; text-transform: uppercase; }
   .function.protect { color: var(--green); }
   .function.detect { color: var(--amber); }
@@ -446,6 +439,5 @@
     .technique-detail article { padding: 16px; }
     .mitre-link { align-self: flex-start; }
     .relationship-heading > span { line-height: 1.5; }
-    .control-meta > span:last-child { width: 100%; margin-left: 0; }
   }
 </style>

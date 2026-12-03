@@ -183,98 +183,7 @@ test("catalogue splash and loaded interactions remain accessible and locally con
   await assertNoSeriousAxeViolations(page, testInfo, "compare-mobile-dark");
 });
 
-test("AI Summary switches between factual and Professional descriptions and remembers the preference", async ({
-  page,
-}) => {
-  await page.goto("/guide/");
-  await page.evaluate(() => localStorage.removeItem("ai-flavour"));
-  await page.goto("/explorer/?framework=ism&id=ism-0009");
-  await expect(page.locator("[data-control-heading]")).toBeVisible({ timeout: 90_000 });
-
-  const flavour = page.getByRole("group", { name: "AI summary flavour" });
-  const summary = page.locator(".ai-summary-block");
-  await expect(flavour).toBeVisible();
-  await expect(flavour.getByRole("button", { name: "Factual" })).toHaveAttribute("aria-pressed", "true");
-  const factual = await summary.innerText();
-  expect(factual.trim()).not.toBe("");
-
-  await flavour.getByRole("button", { name: "Professional" }).click();
-  await expect(flavour.getByRole("button", { name: "Professional" })).toHaveAttribute("aria-pressed", "true");
-  const professional = await summary.innerText();
-  expect(professional.trim()).not.toBe("");
-  expect(professional).not.toBe(factual);
-  await expect.poll(() => page.evaluate(() => localStorage.getItem("ai-flavour"))).toBe("snarky");
-
-  await page.reload();
-  await expect(page.locator("[data-control-heading]")).toBeVisible({ timeout: 90_000 });
-  await expect(
-    page.getByRole("group", { name: "AI summary flavour" }).getByRole("button", { name: "Professional" }),
-  ).toHaveAttribute("aria-pressed", "true");
-  await expect(page.locator(".ai-summary-block")).toHaveText(professional);
-});
-
-test("reviewed ATT&CK control mappings are ISM-only and local at desktop and phone widths", async ({
-  page,
-}, testInfo) => {
-  const backendRequests: string[] = [];
-  page.on("request", (request) => {
-    const url = new URL(request.url());
-    if (url.pathname.startsWith("/api/") || url.hostname !== "127.0.0.1") backendRequests.push(request.url());
-  });
-
-  for (const viewport of [
-    { width: 1280, height: 900, label: "desktop" },
-    { width: 390, height: 844, label: "phone" },
-  ]) {
-    await page.setViewportSize(viewport);
-    await page.goto("/explorer/?framework=ism&id=ism-1173&tab=attack");
-    await expect(page.locator("[data-control-heading]")).toBeVisible({ timeout: 90_000 });
-    const attackTab = page.getByRole("tab", { name: "ATT&CK" });
-    await expect(attackTab).toHaveAttribute("aria-selected", "true");
-    await expect(page.getByRole("heading", { name: "MITRE ATT&CK mappings" })).toBeVisible();
-    await expect(page.getByText(/this control enables an ATT&CK mitigation/)).toBeVisible();
-    const mitigation = page.locator('article.mitigation-card[data-mitigation-id="M1032"]');
-    await expect(mitigation).toContainText("This control enables");
-    await expect(mitigation).toContainText("Multi-factor Authentication (M1032)");
-    await expect(mitigation.locator('[data-function="protect"]')).toBeVisible();
-    await expect(page.getByText("ATT&CK 19.2", { exact: true })).toBeVisible();
-    await expect(page.getByText("ISM ISM-OSCAL-2026.09.4", { exact: true })).toBeVisible();
-    await assertDocumentDoesNotOverflow(page);
-    await assertNoSeriousAxeViolations(page, testInfo, `attack-reviewed-${viewport.label}`);
-  }
-
-  await page.goto("/explorer/?framework=nzism&id=nzism-127&tab=attack");
-  await expect(page.locator("[data-control-heading]")).toBeVisible();
-  await expect(page.getByRole("tab", { name: "ATT&CK" })).toHaveCount(0);
-  await expect(page).not.toHaveURL(/tab=attack/);
-  expect(backendRequests).toEqual([]);
-});
-
-test("ATT&CK procedure examples disclose once per technique with keyboard-safe desktop and phone layouts", async ({
-  page,
-}, testInfo) => {
-  const fixturePath = testInfo.outputPath("attack-procedure-fixture.sqlite3");
-  await copyFile("apps/web/static/data/rule1.sqlite3", fixturePath);
-  const fixtureDatabase = new DatabaseSync(fixturePath);
-  fixtureDatabase.exec(
-    `UPDATE control_attack_mitigation_mappings
-       SET status = 'reviewed', reviewed_by = 'playwright-fixture',
-           reviewed_at = '2026-09-07T00:00:00Z'
-       WHERE control_id = 'ism-1504' AND mitigation_id = 'M1032';
-     PRAGMA foreign_keys = OFF;
-     DELETE FROM control_history
-       WHERE framework <> 'ism' OR catalog_version <> (
-         SELECT version FROM catalog_versions WHERE framework = 'ism' ORDER BY ordinal DESC LIMIT 1
-       );
-     DELETE FROM control_groups
-       WHERE framework <> 'ism' OR catalog_version <> (
-         SELECT version FROM catalog_versions WHERE framework = 'ism' ORDER BY ordinal DESC LIMIT 1
-       );
-     DELETE FROM attack_procedures WHERE technique_id <> 'T1021';
-     VACUUM;`,
-  );
-  fixtureDatabase.close();
-
+async function routeDatabaseFixture(page: Page, fixturePath: string): Promise<void> {
   const databaseBytes = await readFile(fixturePath);
   const fixtureStat = await stat(fixturePath);
   const sourceManifest = JSON.parse(
@@ -303,6 +212,108 @@ test("ATT&CK procedure examples disclose once per technique with keyboard-safe d
       headers: { "cache-control": "no-store" },
     });
   });
+}
+
+test("AI Summary switches between factual and Professional descriptions and remembers the preference", async ({
+  page,
+}, testInfo) => {
+  const fixturePath = testInfo.outputPath("september-annotations.sqlite3");
+  await copyFile("apps/web/static/data/rule1.sqlite3", fixturePath);
+  const database = new DatabaseSync(fixturePath);
+  database.exec(`PRAGMA foreign_keys = OFF;
+    DELETE FROM control_history WHERE framework <> 'ism' OR control_id <> 'ism-0009' OR catalog_version = '2026-12';
+    DELETE FROM catalog_versions WHERE framework = 'ism' AND version = '2026-12';
+    DELETE FROM control_groups WHERE framework <> 'ism' OR catalog_version <> 'ISM-OSCAL-2026.09.4';
+    DELETE FROM term_history;
+    DELETE FROM attack_procedures;
+    VACUUM;`);
+  database.close();
+  await routeDatabaseFixture(page, fixturePath);
+  await page.goto("/guide/");
+  await page.evaluate(() => localStorage.removeItem("ai-flavour"));
+  await page.goto("/explorer/?framework=ism&id=ism-0009");
+  await expect(page.locator("[data-control-heading]")).toBeVisible({ timeout: 90_000 });
+
+  const flavour = page.getByRole("group", { name: "AI summary flavour" });
+  const summary = page.locator(".ai-summary-block");
+  await expect(flavour).toBeVisible();
+  await expect(flavour.getByRole("button", { name: "Factual" })).toHaveAttribute("aria-pressed", "true");
+  const factual = await summary.innerText();
+  expect(factual.trim()).not.toBe("");
+
+  await flavour.getByRole("button", { name: "Professional" }).click();
+  await expect(flavour.getByRole("button", { name: "Professional" })).toHaveAttribute("aria-pressed", "true");
+  const professional = await summary.innerText();
+  expect(professional.trim()).not.toBe("");
+  expect(professional).not.toBe(factual);
+  await expect.poll(() => page.evaluate(() => localStorage.getItem("ai-flavour"))).toBe("snarky");
+
+  await page.reload();
+  await expect(page.locator("[data-control-heading]")).toBeVisible({ timeout: 90_000 });
+  await expect(
+    page.getByRole("group", { name: "AI summary flavour" }).getByRole("button", { name: "Professional" }),
+  ).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator(".ai-summary-block")).toHaveText(professional);
+});
+
+test("provisional December keeps September ATT&CK mappings off December controls", async ({ page }, testInfo) => {
+  const backendRequests: string[] = [];
+  page.on("request", (request) => {
+    const url = new URL(request.url());
+    if (url.pathname.startsWith("/api/") || url.hostname !== "127.0.0.1") backendRequests.push(request.url());
+  });
+
+  for (const viewport of [
+    { width: 1280, height: 900, label: "desktop" },
+    { width: 390, height: 844, label: "phone" },
+  ]) {
+    await page.setViewportSize(viewport);
+    await page.goto("/explorer/?framework=ism&id=ism-1173&tab=attack");
+    await expect(page.locator("[data-control-heading]")).toBeVisible({ timeout: 90_000 });
+    const attackTab = page.getByRole("tab", { name: "ATT&CK" });
+    await expect(attackTab).toHaveAttribute("aria-selected", "true");
+    await expect(page.getByRole("heading", { name: "MITRE ATT&CK mappings" })).toBeVisible();
+    await expect(page.locator(".control-header").getByText("December 2026 (provisional)")).toBeVisible();
+    await expect(page.getByText("No reviewed ATT&CK mappings to mitigations")).toBeVisible();
+    await expect(page.locator("article.mitigation-card")).toHaveCount(0);
+    await assertDocumentDoesNotOverflow(page);
+    await assertNoSeriousAxeViolations(page, testInfo, `attack-reviewed-${viewport.label}`);
+  }
+
+  await page.goto("/explorer/?framework=nzism&id=nzism-127&tab=attack");
+  await expect(page.locator("[data-control-heading]")).toBeVisible();
+  await expect(page.getByRole("tab", { name: "ATT&CK" })).toHaveCount(0);
+  await expect(page).not.toHaveURL(/tab=attack/);
+  expect(backendRequests).toEqual([]);
+});
+
+test("ATT&CK procedure examples disclose once per technique with keyboard-safe desktop and phone layouts", async ({
+  page,
+}, testInfo) => {
+  const fixturePath = testInfo.outputPath("attack-procedure-fixture.sqlite3");
+  await copyFile("apps/web/static/data/rule1.sqlite3", fixturePath);
+  const fixtureDatabase = new DatabaseSync(fixturePath);
+  fixtureDatabase.exec(
+    `UPDATE control_attack_mitigation_mappings
+       SET status = 'reviewed', reviewed_by = 'playwright-fixture',
+           reviewed_at = '2026-09-07T00:00:00Z'
+       WHERE control_id = 'ism-1504' AND mitigation_id = 'M1032';
+     PRAGMA foreign_keys = OFF;
+     DELETE FROM catalog_versions WHERE framework = 'ism' AND version = '2026-12';
+     DELETE FROM control_history
+       WHERE framework <> 'ism' OR catalog_version <> (
+         SELECT version FROM catalog_versions WHERE framework = 'ism' ORDER BY ordinal DESC LIMIT 1
+       );
+     DELETE FROM control_groups
+       WHERE framework <> 'ism' OR catalog_version <> (
+         SELECT version FROM catalog_versions WHERE framework = 'ism' ORDER BY ordinal DESC LIMIT 1
+       );
+     DELETE FROM attack_procedures WHERE technique_id <> 'T1021';
+     VACUUM;`,
+  );
+  fixtureDatabase.close();
+
+  await routeDatabaseFixture(page, fixturePath);
 
   for (const viewport of [
     { width: 1280, height: 900, label: "desktop", key: "Enter" },

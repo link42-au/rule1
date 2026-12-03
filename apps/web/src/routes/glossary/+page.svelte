@@ -10,6 +10,7 @@
   let client: Rule1DataClient | null = null;
   let frameworks = $state<Framework[]>([]);
   let framework = $state<FrameworkId>("ism");
+  let glossaryEdition = $state<string | undefined>();
   let terms = $state<GlossaryTerm[]>([]);
   let query = $state("");
   let selectedId = $state<string | null>(null);
@@ -72,13 +73,18 @@
     detailRequests.cancel();
     framework = nextFramework;
     terms = [];
+    glossaryEdition = undefined;
     clearDetail();
     status = "loading";
     syncUrl();
     try {
-      const result = await client.terms({ framework: nextFramework });
+      const [result, versions] = await Promise.all([
+        client.terms({ framework: nextFramework }),
+        nextFramework === "ism" ? client.versions({ framework: nextFramework }) : Promise.resolve([]),
+      ]);
       if (!termRequests.isCurrent(request) || framework !== nextFramework) return;
       terms = result.terms;
+      if (versions.at(-1)?.provisionalLabel) glossaryEdition = versions.filter((item) => !item.provisionalLabel).at(-1)?.version;
       status = result.terms.length > 0 ? "ready" : "empty";
       if (requestedTerm) await selectTerm(requestedTerm, false);
     } catch {
@@ -138,7 +144,7 @@
 
 <div class="cl-main glossary-page">
   <h1 class="cl-title">Glossary</h1>
-  <p class="cl-sub">Definitions retained with each security framework source.</p>
+  <p class="cl-sub">Definitions retained with each security framework source.{#if glossaryEdition} ISM definitions are from {glossaryEdition}.{/if}</p>
   <div class="frameworks" role="group" aria-label="Security framework">{#each frameworks as item}<button class:active={framework === item.id} aria-pressed={framework === item.id} onclick={() => void loadTerms(item.id as FrameworkId)}>{item.short_name}</button>{/each}</div>
   <label class="search-row">Search terms<input type="search" value={query} oninput={(event) => updateSearch(event.currentTarget.value)} placeholder="Search terms and definitions…" /><span>{filtered.length} terms</span></label>
 
