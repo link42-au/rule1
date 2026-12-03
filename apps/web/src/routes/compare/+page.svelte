@@ -30,6 +30,8 @@
   let filtered = $derived(comparisonRows(changes, framework, query, changeType, applicability, sortColumn, sortDirection));
   let showComplexity = $derived(hasRetainedComplexity(changes));
   let isISM = $derived(framework === "ism");
+  let provisionalComparison = $derived(versions.some((version) => version.provisionalLabel && (version.version === from || version.version === to)));
+  let showE8 = $derived(isISM && !provisionalComparison);
 
   function syncUrl(): void {
     const url = new URL(window.location.href);
@@ -178,10 +180,14 @@
 
   {#if versions.length >= 2}
     <div class="cmp-selectors">
-      <label>From<select bind:value={from} onchange={changeFrom}>{#each fromOptions as version}<option value={version.version}>{version.version}</option>{/each}</select></label>
+      <label>From<select bind:value={from} onchange={changeFrom}>{#each fromOptions as version}<option value={version.version}>{version.provisionalLabel ?? version.version}</option>{/each}</select></label>
       <span class="cmp-arrow">→</span>
-      <label>To<select bind:value={to} onchange={changeTo}>{#each toOptions as version}<option value={version.version}>{version.version}</option>{/each}</select></label>
+      <label>To<select bind:value={to} onchange={changeTo}>{#each toOptions as version}<option value={version.version}>{version.provisionalLabel ?? version.version}</option>{/each}</select></label>
     </div>
+  {/if}
+
+  {#if provisionalComparison}
+    <p class="cl-sub">The provisional comparison covers control changes. Essential Eight mappings remain scoped to their original editions.</p>
   {/if}
 
   {#if status === "loading" || status === "empty" || status === "error"}<p class:error={status === "error"} class="status" aria-live="polite">{message}</p>{/if}
@@ -201,13 +207,13 @@
     {:else}
       <div class="cmp-results" role="region" aria-label="Comparison results">
         <table class="cmp-table">
-          <colgroup><col class="col-id" /><col class="col-change" />{#if showComplexity}<col class="col-complexity" />{/if}<col class="col-context" />{#if isISM}<col class="col-applicability" /><col class="col-e8" /><col class="col-e8" />{/if}<col class="col-description" /></colgroup>
+          <colgroup><col class="col-id" /><col class="col-change" />{#if showComplexity}<col class="col-complexity" />{/if}<col class="col-context" />{#if isISM}<col class="col-applicability" />{/if}{#if showE8}<col class="col-e8" /><col class="col-e8" />{/if}<col class="col-description" /></colgroup>
           <thead><tr>
             <th aria-sort={sortColumn === "display_id" ? (sortDirection === "asc" ? "ascending" : "descending") : "none"}><button class:active={sortColumn === "display_id"} onclick={() => toggleSort("display_id")}>ID <span aria-hidden="true">{sortArrow("display_id")}</span></button></th>
             <th aria-sort={sortColumn === "change_type" ? (sortDirection === "asc" ? "ascending" : "descending") : "none"}><button class:active={sortColumn === "change_type"} onclick={() => toggleSort("change_type")}>Change <span aria-hidden="true">{sortArrow("change_type")}</span></button></th>
             {#if showComplexity}<th>Complexity <span class="column-help" title="Values are shown exactly as retained in the comparison data." aria-label="Complexity values are shown exactly as retained in the comparison data.">?</span></th>{/if}
             <th aria-sort={sortColumn === "context" ? (sortDirection === "asc" ? "ascending" : "descending") : "none"}><button class:active={sortColumn === "context"} onclick={() => toggleSort("context")}>Context <span aria-hidden="true">{sortArrow("context")}</span></button></th>
-            {#if isISM}<th>Applicability</th><th>Old E8</th><th>New E8</th>{/if}<th>Description</th>
+            {#if isISM}<th>Applicability</th>{/if}{#if showE8}<th>Old E8</th><th>New E8</th>{/if}<th>Description</th>
           </tr></thead>
           <tbody>{#each filtered as item (item.row.id)}<tr>
             <td class="id-cell"><a href={`${base}/explorer/?framework=${framework}&id=${encodeURIComponent(item.row.id)}`}>{item.row.display_id}</a>{#if item.row.label && item.row.label !== item.row.display_id}<div class="control-label">{item.row.label}</div>{/if}</td>
@@ -221,7 +227,7 @@
                 <div class="applic-old">{#each item.oldApplicability as code}<span class="chip chip-{code.toLowerCase()}">{code}</span>{:else}<span class="none">—</span>{/each}</div>
                 <div>{#each item.newApplicability as code}<span class="chip chip-{code.toLowerCase()}">{code}</span>{:else}<span class="none">—</span>{/each}</div>
               {:else}<div>{#each item.newApplicability as code}<span class="chip chip-{code.toLowerCase()}">{code}</span>{:else}<span class="none">—</span>{/each}</div>{/if}
-            </td><td class="e8-cell e8-old">{#each item.oldE8Levels as level}<span class="chip e8-chip">{level}</span>{:else}<span class="none">—</span>{/each}</td>
+            </td>{/if}{#if showE8}<td class="e8-cell e8-old">{#each item.oldE8Levels as level}<span class="chip e8-chip">{level}</span>{:else}<span class="none">—</span>{/each}</td>
             <td class="e8-cell">{#each item.newE8Levels as level}<span class="chip e8-chip">{level}</span>{:else}<span class="none">—</span>{/each}</td>{/if}
             <td class="description-cell" class:withdrawn={item.row.change_type === "withdrawn"}>{#each item.statement as part}{#if part.kind === "deleted"}<del>{part.text}</del>{:else if part.kind === "inserted"}<ins>{part.text}</ins>{:else}{part.text}{/if}{/each}</td>
           </tr>{/each}</tbody>

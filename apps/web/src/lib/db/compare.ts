@@ -15,14 +15,14 @@ const visibleMetadata = (row: ComparisonRecord): Record<string, unknown> => {
   return metadata;
 };
 
-const comparable = (row: ComparisonRecord): string =>
+const comparable = (row: ComparisonRecord, omitE8: boolean): string =>
   JSON.stringify([
     row.display_id,
     row.label,
     row.title,
     row.statement,
     jsonArray(row.applicability),
-    [...jsonArray(row.e8_levels)].sort(),
+    omitE8 ? [] : [...jsonArray(row.e8_levels)].sort(),
     row.guideline,
     row.section_id,
     row.section_title,
@@ -34,6 +34,7 @@ function changeRow(
   kind: "new" | "modified" | "withdrawn",
   before: ComparisonRecord | undefined,
   after: ComparisonRecord | undefined,
+  omitE8: boolean,
 ): ChangeRow {
   const visible = after ?? before;
   if (!visible) throw new Error("Comparison row requires at least one revision");
@@ -48,8 +49,8 @@ function changeRow(
     old_statement: kind === "new" ? null : nullableText(before?.statement),
     new_applicability: kind === "withdrawn" ? null : jsonArray(after?.applicability),
     old_applicability: kind === "new" ? null : jsonArray(before?.applicability),
-    new_e8_levels: kind === "withdrawn" ? null : jsonArray(after?.e8_levels),
-    old_e8_levels: kind === "new" ? null : jsonArray(before?.e8_levels),
+    new_e8_levels: omitE8 || kind === "withdrawn" ? null : jsonArray(after?.e8_levels),
+    old_e8_levels: omitE8 || kind === "new" ? null : jsonArray(before?.e8_levels),
     change_complexity: nullableText(after?.change_complexity ?? before?.change_complexity),
     metadata: jsonObject(visible.metadata),
   };
@@ -61,6 +62,7 @@ export function compareSnapshots(
   to: string,
   beforeRows: readonly ComparisonRecord[],
   afterRows: readonly ComparisonRecord[],
+  omitE8 = false,
 ): CompareResponse {
   const before = new Map(beforeRows.map((row) => [row.control_id, row]));
   const after = new Map(afterRows.map((row) => [row.control_id, row]));
@@ -72,10 +74,10 @@ export function compareSnapshots(
     const newRow = after.get(id);
     const wasActive = active(oldRow);
     const isActive = active(newRow);
-    if (!wasActive && isActive) changes.push(changeRow("new", oldRow, newRow));
-    else if (wasActive && !isActive) changes.push(changeRow("withdrawn", oldRow, newRow));
-    else if (wasActive && isActive && comparable(oldRow) !== comparable(newRow)) {
-      changes.push(changeRow("modified", oldRow, newRow));
+    if (!wasActive && isActive) changes.push(changeRow("new", oldRow, newRow, omitE8));
+    else if (wasActive && !isActive) changes.push(changeRow("withdrawn", oldRow, newRow, omitE8));
+    else if (wasActive && isActive && comparable(oldRow, omitE8) !== comparable(newRow, omitE8)) {
+      changes.push(changeRow("modified", oldRow, newRow, omitE8));
     }
   }
 

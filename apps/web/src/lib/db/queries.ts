@@ -58,10 +58,15 @@ export type Rule1QueryMethod =
   | "term";
 
 export interface QueryExecutor {
+  // Browser executors report the capability of the database they actually opened.
+  readonly hasProvisionalLabel?: boolean;
   all<T extends Record<string, unknown>>(sql: string, bind?: readonly SqlValue[]): Promise<T[]>;
 }
 
 type Row = Record<string, unknown>;
+
+const provisionalLabelColumn = (executor: QueryExecutor, alias: string): string =>
+  executor.hasProvisionalLabel === false ? "NULL" : `${alias}.provisional_label`;
 
 const LATEST_VERSION = `(
   SELECT version FROM catalog_versions
@@ -134,6 +139,7 @@ const decodeRevision = (row: Row, includeStatement: boolean): Revision => ({
   applicability_raw: jsonArray(row.applicability_raw),
   e8_levels: jsonArray(row.e8_levels),
   catalog_version: nullableText(row.catalog_version) ?? undefined,
+  ...(row.provisional_label ? { provisionalLabel: text(row.provisional_label) } : {}),
   commit_date: nullableText(row.commit_date) ?? undefined,
   updated: nullableText(row.updated) ?? undefined,
   change_type: nullableText(row.change_type) ?? undefined,
@@ -188,7 +194,7 @@ async function stats(executor: QueryExecutor, params: FrameworkParams): Promise<
   const framework = canonicalFrameworkId(params.framework);
   const rows = await executor.all<Row>(
     `/* rule1:stats */
-    SELECT cv.version,
+    SELECT cv.version, ${provisionalLabelColumn(executor, "cv")} AS provisional_label,
       SUM(CASE WHEN h.change_type != 'withdrawn'
         AND (? != 'ism' OR h.control_class = 'ISM-control') THEN 1 ELSE 0 END) AS controls,
       SUM(CASE WHEN ? = 'ism' AND h.control_class = 'ISM-principle' THEN 1 ELSE 0 END) AS principles,
@@ -208,6 +214,7 @@ async function stats(executor: QueryExecutor, params: FrameworkParams): Promise<
     principles: numberValue(row?.principles),
     terms: numberValue(row?.terms),
     version: nullableText(row?.version),
+    ...(row?.provisional_label ? { provisionalLabel: text(row.provisional_label) } : {}),
   };
 }
 
@@ -215,11 +222,15 @@ async function versions(executor: QueryExecutor, params: FrameworkParams): Promi
   const framework = canonicalFrameworkId(params.framework);
   const rows = await executor.all<Row>(
     `/* rule1:versions */
-    SELECT version, commit_date AS date FROM catalog_versions
-    WHERE framework = ? ORDER BY ordinal`,
+    SELECT v.version, v.commit_date AS date, ${provisionalLabelColumn(executor, "v")} AS provisional_label
+    FROM catalog_versions v WHERE v.framework = ? ORDER BY ordinal`,
     [framework],
   );
-  return rows.map((row) => ({ version: text(row.version), date: text(row.date) }));
+  return rows.map((row) => ({
+    version: text(row.version),
+    date: text(row.date),
+    ...(row.provisional_label ? { provisionalLabel: text(row.provisional_label) } : {}),
+  }));
 }
 
 async function guidelines(executor: QueryExecutor, params: FrameworkParams): Promise<Guideline[]> {
@@ -504,12 +515,19 @@ async function attackMappings(executor: QueryExecutor, params: ControlParams): P
 
 async function attackCatalogue(executor: QueryExecutor): Promise<AttackCatalogueResult> {
   const versionRows = await executor.all<Row>(`/* rule1:attack-catalogue-versions */
-    SELECT
-      (SELECT version FROM attack_releases WHERE domain = 'enterprise-attack' ORDER BY ordinal DESC LIMIT 1)
-        AS attack_version,
-      (SELECT version FROM catalog_versions WHERE framework = 'ism' ORDER BY ordinal DESC LIMIT 1)
-        AS ism_catalog_version`);
-  const rows = await executor.all<Row>(`/* rule1:attack-catalogue */
+    WITH release AS (
+      SELECT version FROM attack_releases WHERE domain = 'enterprise-attack' ORDER BY ordinal DESC LIMIT 1
+    )
+    SELECT (SELECT version FROM release) AS attack_version,
+      (SELECT v.version FROM catalog_versions v
+        WHERE v.framework = 'ism' AND EXISTS (
+          SELECT 1 FROM control_attack_assessments a
+          WHERE a.framework = v.framework AND a.ism_catalog_version = v.version
+            AND a.attack_version = (SELECT version FROM release)
+        ) ORDER BY v.ordinal DESC LIMIT 1) AS ism_catalog_version`);
+  const versions = versionRows[0];
+  const rows = await executor.all<Row>(
+    `/* rule1:attack-catalogue */
     SELECT t.technique_id, t.name AS technique_name, t.description AS technique_description,
       t.url AS technique_url, t.tactics, t.platforms, t.parent_technique_id,
       r.mitigation_id, r.relationship_stix_id, r.description AS relationship_description,
@@ -523,9 +541,7 @@ async function attackCatalogue(executor: QueryExecutor): Promise<AttackCatalogue
       AND g.mitigation_id = r.mitigation_id
     LEFT JOIN control_attack_mitigation_mappings m ON m.attack_version = r.attack_version
       AND m.mitigation_id = r.mitigation_id AND m.framework = 'ism' AND m.status = 'reviewed'
-      AND m.ism_catalog_version = (
-        SELECT version FROM catalog_versions WHERE framework = 'ism' ORDER BY ordinal DESC LIMIT 1
-      )
+      AND m.ism_catalog_version = ?
       AND EXISTS (
         SELECT 1 FROM control_history visible_control
         WHERE visible_control.framework = m.framework
@@ -537,10 +553,10 @@ async function attackCatalogue(executor: QueryExecutor): Promise<AttackCatalogue
     LEFT JOIN control_history h ON h.framework = m.framework AND h.control_id = m.control_id
       AND h.catalog_version = m.ism_catalog_version AND h.control_class = 'ISM-control'
       AND h.change_type != 'withdrawn'
-    WHERE t.attack_version = (
-      SELECT version FROM attack_releases WHERE domain = 'enterprise-attack' ORDER BY ordinal DESC LIMIT 1
-    )
-    ORDER BY t.name COLLATE NOCASE, t.technique_id, r.mitigation_id, m.control_id, m.candidate_id`);
+    WHERE t.attack_version = ?
+    ORDER BY t.name COLLATE NOCASE, t.technique_id, r.mitigation_id, m.control_id, m.candidate_id`,
+    [nullableText(versions?.ism_catalog_version), nullableText(versions?.attack_version)],
+  );
 
   const techniques = new Map<string, AttackCatalogueTechnique>();
   const mitigationsByTechnique = new Map<string, Map<string, AttackCatalogueMitigation>>();
@@ -599,7 +615,6 @@ async function attackCatalogue(executor: QueryExecutor): Promise<AttackCatalogue
     };
     mitigation.controls.push(control);
   }
-  const versions = versionRows[0];
   return {
     attackVersion: nullableText(versions?.attack_version),
     ismCatalogVersion: nullableText(versions?.ism_catalog_version),
@@ -611,7 +626,7 @@ async function control(executor: QueryExecutor, params: ControlParams): Promise<
   const framework = canonicalFrameworkId(params.framework);
   const latestRows = await executor.all<Row>(
     `/* rule1:control */
-    SELECT h.*, g.overview AS section_overview
+    SELECT h.*, g.overview AS section_overview, ${provisionalLabelColumn(executor, "v")} AS provisional_label
     FROM control_history h
     JOIN catalog_versions v ON v.framework = h.framework AND v.version = h.catalog_version
     LEFT JOIN control_groups g ON g.framework = h.framework
@@ -626,7 +641,7 @@ async function control(executor: QueryExecutor, params: ControlParams): Promise<
   const [historyRows, mappings, annotationRows] = await Promise.all([
     executor.all<Row>(
       `/* rule1:control-history-summary */
-      SELECT ${HISTORY_COLUMNS} FROM control_history h
+      SELECT ${provisionalLabelColumn(executor, "v")} AS provisional_label, ${HISTORY_COLUMNS} FROM control_history h
       JOIN catalog_versions v ON v.framework = h.framework AND v.version = h.catalog_version
       WHERE h.framework = ? AND h.control_id = ? ORDER BY v.ordinal DESC`,
       [framework, id],
@@ -634,12 +649,14 @@ async function control(executor: QueryExecutor, params: ControlParams): Promise<
     framework === "ism"
       ? e8Mappings(executor, { framework, id, catalogVersion: text(latestRow.catalog_version) })
       : Promise.resolve([]),
-    executor.all<Row>(
-      `/* rule1:annotation */
+    latestRow.provisional_label
+      ? Promise.resolve([])
+      : executor.all<Row>(
+          `/* rule1:annotation */
       SELECT ai_view, ai_view_snarky, links, impls, updated_at FROM annotations
       WHERE framework = ? AND control_id = ? LIMIT 1`,
-      [framework, id],
-    ),
+          [framework, id],
+        ),
   ]);
   const latest = decodeRevision(latestRow, true);
   latest.e8_strategies = mappings;
@@ -663,7 +680,7 @@ async function controlHistory(executor: QueryExecutor, params: ControlParams): P
   const framework = canonicalFrameworkId(params.framework);
   const rows = await executor.all<Row>(
     `/* rule1:control-history */
-    SELECT ${HISTORY_COLUMNS} FROM control_history h
+    SELECT ${provisionalLabelColumn(executor, "v")} AS provisional_label, ${HISTORY_COLUMNS} FROM control_history h
     JOIN catalog_versions v ON v.framework = h.framework AND v.version = h.catalog_version
     WHERE h.framework = ? AND h.control_id = ?${framework === "asd-essentials-enterprise-it" ? " COLLATE NOCASE" : ""} ORDER BY v.ordinal DESC`,
     [framework, params.id],
@@ -727,7 +744,7 @@ async function graph(executor: QueryExecutor, params: ControlParams): Promise<Gr
 
 async function compare(executor: QueryExecutor, params: CompareParams) {
   const framework = canonicalFrameworkId(params.framework);
-  const known = new Set((await versions(executor, { framework })).map((row) => row.version));
+  const known = new Map((await versions(executor, { framework })).map((row) => [row.version, row]));
   if (!known.has(params.from) || !known.has(params.to))
     throw new RangeError("Comparison version does not belong to framework");
   if (params.from === params.to) return compareSnapshots(framework, params.from, params.to, [], []);
@@ -740,7 +757,14 @@ async function compare(executor: QueryExecutor, params: CompareParams) {
     executor.all<ComparisonRecord>(sql, [framework, params.from, framework]),
     executor.all<ComparisonRecord>(sql, [framework, params.to, framework]),
   ]);
-  return compareSnapshots(framework, params.from, params.to, before, after);
+  return compareSnapshots(
+    framework,
+    params.from,
+    params.to,
+    before,
+    after,
+    Boolean(known.get(params.from)?.provisionalLabel || known.get(params.to)?.provisionalLabel),
+  );
 }
 
 async function terms(executor: QueryExecutor, params: FrameworkParams): Promise<TermsResult> {
@@ -748,7 +772,10 @@ async function terms(executor: QueryExecutor, params: FrameworkParams): Promise<
   const rows = await executor.all<Row>(
     `/* rule1:terms */
     SELECT term_id AS id, term, meaning FROM term_history
-    WHERE framework = ? AND catalog_version = ${LATEST_VERSION}
+    WHERE framework = ? AND catalog_version = (
+      SELECT v.version FROM catalog_versions v WHERE v.framework = ? AND ${provisionalLabelColumn(executor, "v")} IS NULL
+      ORDER BY ordinal DESC LIMIT 1
+    )
     ORDER BY term COLLATE NOCASE`,
     [framework, framework],
   );

@@ -2,7 +2,7 @@ PRAGMA page_size = 4096;
 PRAGMA encoding = 'UTF-8';
 PRAGMA auto_vacuum = NONE;
 PRAGMA application_id = 1381321777;
-PRAGMA user_version = 6;
+PRAGMA user_version = 7;
 
 CREATE TABLE frameworks (
   id TEXT PRIMARY KEY,
@@ -20,6 +20,7 @@ CREATE TABLE catalog_versions (
   commit_date TEXT NOT NULL,
   commit_hash TEXT,
   ordinal INTEGER NOT NULL,
+  provisional_label TEXT,
   PRIMARY KEY (framework, version)
 );
 

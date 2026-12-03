@@ -289,7 +289,7 @@ def load_current_controls(database: Path) -> list[dict[str, Any]]:
     with sqlite3.connect(f"file:{database.resolve()}?mode=ro", uri=True) as connection:
         connection.row_factory = sqlite3.Row
         latest = connection.execute(
-            "SELECT version FROM catalog_versions WHERE framework='ism' ORDER BY ordinal DESC LIMIT 1"
+            "SELECT version FROM catalog_versions WHERE framework='ism' AND provisional_label IS NULL ORDER BY ordinal DESC LIMIT 1"
         ).fetchone()
         if latest is None:
             raise ValueError("current ISM catalogue is missing")
@@ -303,7 +303,8 @@ def load_current_controls(database: Path) -> list[dict[str, Any]]:
             history = connection.execute(
                 "SELECT catalog_version, change_type FROM control_history h JOIN catalog_versions v "
                 "ON v.framework=h.framework AND v.version=h.catalog_version "
-                "WHERE h.framework='ism' AND h.control_id=? ORDER BY v.ordinal DESC",
+                "WHERE h.framework='ism' AND h.control_id=? AND v.provisional_label IS NULL "
+                "ORDER BY v.ordinal DESC",
                 (row["control_id"],),
             ).fetchall()
             controls.append(_prompt_input(row, history))

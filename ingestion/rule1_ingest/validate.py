@@ -78,6 +78,9 @@ def _database_contract(connection: sqlite3.Connection, ledger_sha: str) -> dict[
             )
         },
         "framework_versions": versions,
+        "provisional_versions": dict(connection.execute(
+            "SELECT version, provisional_label FROM catalog_versions WHERE provisional_label IS NOT NULL"
+        )),
         "row_counts": overall,
         "version_row_counts": version_counts,
     }
@@ -146,7 +149,7 @@ def validate_database(
             raise ValueError(f"unexpected database tables: {tables}")
         if connection.execute("PRAGMA application_id").fetchone()[0] != 1381321777:
             raise ValueError("unexpected application_id")
-        if connection.execute("PRAGMA user_version").fetchone()[0] != 6:
+        if connection.execute("PRAGMA user_version").fetchone()[0] != 7:
             raise ValueError("unexpected user_version")
         if connection.execute("PRAGMA page_size").fetchone()[0] != 4096:
             raise ValueError("unexpected page_size")
@@ -168,7 +171,7 @@ def validate_database(
             "annotation_prompt_version": "legacy-rule1-v1",
             "attack_mitigation_assessments_sha256": _sha256(assessments_path),
             "attack_source_sha256": attack_source["sha256"],
-            "schema_version": "6",
+            "schema_version": "7",
             "source_ledger_sha256": ledger_sha,
             "sqlite_version": sqlite3.sqlite_version,
         }
@@ -219,7 +222,7 @@ def validate_database(
             raise ValueError(f"orphan annotation rows: {orphan_annotations}")
         if require_complete_annotations:
             incomplete = connection.execute(
-                "WITH current_ism AS (SELECT version FROM catalog_versions WHERE framework='ism' ORDER BY ordinal DESC LIMIT 1) "
+                "WITH current_ism AS (SELECT version FROM catalog_versions WHERE framework='ism' AND provisional_label IS NULL ORDER BY ordinal DESC LIMIT 1) "
                 "SELECT COUNT(*) FROM control_history h LEFT JOIN annotations a "
                 "ON a.framework=h.framework AND a.control_id=h.control_id "
                 "WHERE h.framework='ism' AND h.catalog_version=(SELECT version FROM current_ism) "

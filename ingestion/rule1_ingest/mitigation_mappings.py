@@ -18,12 +18,13 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from .annotations import bounded_http_error_body, load_cache as load_annotation_cache
+from .annotations import bounded_http_error_body
 from .attack import ATTACK_VERSION, ISM_VERSION, parse_attack_bundle
-from .parsers import build_all_histories
+from .parsers import _parse_ism_oscal
 
 FORMAT_VERSION = 1
 PROMPT_VERSION = "ism-attack-mitigation-v3"
+PINNED_FACTUAL_INPUT_SHA256 = "2bb73e7317d8afa10a3e8d9f8672ee3ed2a7696e269380de12dca673fab57c52"
 MODEL = "minimax/minimax-m3:free"
 REASONING = {"effort": "medium", "exclude": True}
 OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
@@ -173,40 +174,44 @@ def _group_hierarchy(group_id: str, groups: dict[str, dict[str, Any]]) -> list[d
 def load_inputs(root: Path) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
     """Load deterministic prompt inputs without depending on a built SQLite database."""
     root = root.resolve()
-    snapshots = [
-        item for item in build_all_histories(root)
-        if item.get("framework") == "ism" and item.get("catalog_version") == ISM_VERSION
+    sources = _source_ledger(root)
+    ism_sources = [
+        item for item in sources
+        if item.get("framework") == "ism" and item.get("version") == ISM_VERSION
     ]
-    if len(snapshots) != 1:
-        raise ValueError(f"expected one pinned ISM snapshot {ISM_VERSION}, found {len(snapshots)}")
-    snapshot = snapshots[0]
+    if len(ism_sources) != 1:
+        raise ValueError(f"expected one pinned ISM source {ISM_VERSION}, found {len(ism_sources)}")
+    ism_path = root / str(ism_sources[0]["path"])
+    if hashlib.sha256(ism_path.read_bytes()).hexdigest() != ism_sources[0]["sha256"]:
+        raise ValueError(f"pinned ISM source checksum mismatch: {ism_path}")
+    snapshot = _parse_ism_oscal(ism_path)
     groups = {str(item.get("id")): item for item in snapshot.get("groups", [])}
-    annotations = {
-        row["control_id"]: row
-        for row in load_annotation_cache(root / "annotations/ism.json")["annotations"]
-        if row.get("framework") == "ism" and row.get("catalog_version") == ISM_VERSION
-    }
+    annotation_path = root / f"mappings/ism-attack-factual-inputs-{ISM_VERSION}.json"
+    annotation_bytes = annotation_path.read_bytes()
+    if hashlib.sha256(annotation_bytes).hexdigest() != PINNED_FACTUAL_INPUT_SHA256:
+        raise ValueError(f"pinned ISM factual input checksum mismatch: {annotation_path}")
+    annotations = json.loads(annotation_bytes)
     controls: list[dict[str, Any]] = []
     for control_id, raw in sorted(snapshot.get("controls", {}).items()):
-        if raw.get("control_class") != "ISM-control" or raw.get("change_type") == "withdrawn":
+        if raw.get("control_class") != "ISM-control":
             continue
         statement = _required_text(raw.get("statement"), f"{control_id} statement")
         annotation = annotations.get(control_id)
         if annotation is None:
-            raise ValueError(f"current factual annotation is missing for {control_id}")
+            raise ValueError(f"pinned factual annotation is missing for {control_id}")
         controls.append({
             "control_id": control_id,
             "display_id": str(raw.get("display_id") or control_id.upper()),
             "catalog_version": ISM_VERSION,
             "statement": statement,
             "section_hierarchy": _group_hierarchy(str(raw.get("section_id") or ""), groups),
-            "factual_annotation": _required_text(annotation.get("ai_view"), f"{control_id} factual annotation"),
+            "factual_annotation": _required_text(annotation, f"{control_id} factual annotation"),
         })
     if len(controls) != EXPECTED_CONTROL_COUNT:
         raise ValueError(f"expected {EXPECTED_CONTROL_COUNT} active ISM controls, found {len(controls)}")
 
     attack_sources = [
-        item for item in _source_ledger(root)
+        item for item in sources
         if item.get("framework") == "mitre-attack-enterprise" and item.get("version") == ATTACK_VERSION
     ]
     if len(attack_sources) != 1:

@@ -30,11 +30,13 @@ async function routeReviewedFixture(page: Page, testInfo: TestInfo): Promise<voi
     PRAGMA foreign_keys = OFF;
     DELETE FROM control_history
       WHERE framework <> 'ism' OR catalog_version <> (
-        SELECT version FROM catalog_versions WHERE framework = 'ism' ORDER BY ordinal DESC LIMIT 1
+        SELECT version FROM catalog_versions WHERE framework = 'ism' AND provisional_label IS NULL
+        ORDER BY ordinal DESC LIMIT 1
       );
     DELETE FROM control_groups
       WHERE framework <> 'ism' OR catalog_version <> (
-        SELECT version FROM catalog_versions WHERE framework = 'ism' ORDER BY ordinal DESC LIMIT 1
+        SELECT version FROM catalog_versions WHERE framework = 'ism' AND provisional_label IS NULL
+        ORDER BY ordinal DESC LIMIT 1
       );
     DELETE FROM attack_procedures;
     DELETE FROM attack_procedure_entities;
@@ -83,8 +85,10 @@ test("ATT&CK catalogue searches and filters mapped and unmapped techniques at de
     await expect(page.getByRole("heading", { name: "Mitigations" })).toBeVisible();
     await expect(page.getByText("Multi-factor Authentication M1032")).toBeVisible();
     await expect(page.getByText("Reviewed ISM controls enabling this mitigation")).toBeVisible();
-    const controlLink = page.getByRole("link", { name: /ISM-1504/ });
-    await expect(controlLink).toHaveAttribute("href", /explorer\/\?framework=ism&id=ism-1504&tab=attack/);
+    const controlCard = page.locator(".control-card").filter({ hasText: "ISM-1504" });
+    await expect(controlCard).toBeVisible();
+    await expect(controlCard.locator(".control-statement")).toBeVisible();
+    await expect(page.getByRole("link", { name: /ISM-1504/ })).toHaveCount(0);
 
     const coverage = page.getByRole("button", { name: "Has reviewed ISM controls" });
     await coverage.click();
@@ -110,13 +114,6 @@ test("ATT&CK catalogue searches and filters mapped and unmapped techniques at de
     if (viewport.label === "desktop") await expect(page.getByText("Filters combine across categories")).toBeVisible();
     await assertNoDocumentOverflow(page);
     await assertNoSeriousAxeViolations(page);
-
-    await page.getByRole("button", { name: "Clear filters" }).click();
-    await search.fill("T1021");
-    await page.getByRole("button", { name: /T1021 Remote Services/ }).click();
-    await page.getByRole("link", { name: /ISM-1504/ }).click();
-    await expect(page).toHaveURL(/explorer\/\?framework=ism&id=ism-1504&tab=attack/);
-    await expect(page.locator("[data-control-heading]")).toBeVisible();
   }
 });
 
@@ -145,7 +142,7 @@ test("ATT&CK mitigation guidance has readable semantic structure at desktop and 
     await expect(relationship.getByRole("heading", { name: "Relationship to this technique", level: 5 })).toBeVisible();
     await expect(relationship).toContainText("regular data backups that can be used to restore organizational data");
     await expect(mitigation.getByText("Reviewed ISM controls enabling this mitigation")).toBeVisible();
-    await expect(mitigation.getByRole("link", { name: /ISM-1511/ })).toBeVisible();
+    await expect(mitigation.locator(".control-card").filter({ hasText: "ISM-1511" })).toBeVisible();
 
     await assertNoDocumentOverflow(page);
     await assertNoSeriousAxeViolations(page);

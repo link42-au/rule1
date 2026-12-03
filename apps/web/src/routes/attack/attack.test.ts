@@ -34,10 +34,17 @@ describe("Enterprise ATT&CK catalogue route", () => {
     expect(source).toContain("Relationship to this technique");
     expect(source).toContain("Reviewed ISM controls enabling this mitigation");
     expect(source).toContain("No reviewed ISM controls currently enable this mitigation.");
-    expect(source).toContain('new URLSearchParams({ framework: "ism", id: controlId, tab: "attack" })');
     expect(source).toContain("safeMitreUrl(selectedTechnique.url)");
     expect(source).toContain("safeMitreUrl(mitigation.url)");
     expect(source).not.toContain("{@html");
+  });
+
+  it("shows reviewed control text with its edition and without an unversioned Explorer destination", () => {
+    expect(source).toContain("ISM {result.ismCatalogVersion}");
+    expect(source).toContain('<div class="control-card">');
+    expect(source).toContain("{control.statement}");
+    expect(source).not.toContain("/explorer/?");
+    expect(source).not.toContain("Open in Explorer");
   });
 
   it("formats source mitigation guidance into safe semantic sections", () => {

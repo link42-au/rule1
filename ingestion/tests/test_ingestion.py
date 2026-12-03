@@ -6,6 +6,7 @@ import json
 import sqlite3
 import tempfile
 import unittest
+from collections import Counter
 from pathlib import Path
 
 from rule1_ingest.build import _insert_attack_assessments, build_database
@@ -15,6 +16,7 @@ from rule1_ingest.parsers import (
     _ism_guideline_title,
     _parse_ce,
     _parse_ism_oscal,
+    _parse_ism_overlay,
     build_all_histories,
 )
 from rule1_ingest.validate import validate_database, write_contract
@@ -31,10 +33,76 @@ class ParserTests(unittest.TestCase):
             for framework in {item["framework"] for item in cls.snapshots}
         }
 
+    def test_december_provisional_overlay(self) -> None:
+        september, december = self.by_framework["ism"][-2:]
+        self.assertEqual(september["catalog_version"], "ISM-OSCAL-2026.09.4")
+        self.assertEqual(december["catalog_version"], "2026-12")
+        self.assertEqual(december["label"], "December 2026 (provisional)")
+        controls = december["controls"]
+        self.assertEqual(
+            Counter(row["change_type"] for row in controls.values()
+                    if row["control_class"] == "ISM-control"),
+            {"new": 66, "modified": 28, "withdrawn": 30, "unchanged": 1085},
+        )
+        self.assertEqual(controls["ism-0300"]["revision"], "11")
+        self.assertEqual(controls["ism-1690"]["change_type"], "withdrawn")
+        self.assertTrue(all(not row["e8_levels"] for row in controls.values()))
+        ambiguous = [row for row in controls.values() if "TS<" in row["applicability_raw"]]
+        self.assertEqual(len(ambiguous), 1)
+        self.assertIsNone(ambiguous[0]["applicability"])
+        self.assertEqual(december["terms"], {})
+
+    def test_december_overlay_rejects_a_changed_september_base(self) -> None:
+        sources = json.loads((ROOT / "data/source-ledger.json").read_bytes())["sources"]
+        base_source = next(source for source in sources if source["version"] == "ISM-OSCAL-2026.09.4")
+        overlay_source = next(source for source in sources if source["version"] == "2026-12")
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            base_path = root / base_source["path"]
+            overlay_path = root / overlay_source["path"]
+            for path in (base_path, overlay_path):
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes((ROOT / path.relative_to(root)).read_bytes())
+            base_path.write_bytes(base_path.read_bytes() + b"\n")
+            with self.assertRaisesRegex(ValueError, "base version or checksum mismatch"):
+                _parse_ism_overlay(overlay_path, overlay_source, base_source, {})
+
+    def test_official_december_source_reuses_the_catalogue_key(self) -> None:
+        sources = json.loads((ROOT / "data/source-ledger.json").read_bytes())["sources"]
+        base = next(source for source in sources if source["version"] == "ISM-OSCAL-2026.09.4")
+        overlay = next(source for source in sources if source["version"] == "2026-12")
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            for source in (base, overlay):
+                path = root / source["path"]
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes((ROOT / source["path"]).read_bytes())
+            ledger = root / "data/source-ledger.json"
+            ledger.write_text(json.dumps({"sources": [base, overlay]}), encoding="utf-8")
+            provisional = build_all_histories(root)[-1]
+
+            # Use an OSCAL fixture to exercise source routing before December OSCAL exists.
+            official_path = root / "data/ism-oscal/2026-12/ISM_catalog.json"
+            official_path.parent.mkdir(parents=True)
+            fixture = json.loads((root / base["path"]).read_bytes())
+            fixture["catalog"]["metadata"]["version"] = "test-official-december"
+            official_path.write_text(json.dumps(fixture), encoding="utf-8")
+            official = {
+                **overlay,
+                "path": str(official_path.relative_to(root)),
+                "sha256": hashlib.sha256(official_path.read_bytes()).hexdigest(),
+            }
+            ledger.write_text(json.dumps({"sources": [base, official]}), encoding="utf-8")
+            snapshots = build_all_histories(root)
+            self.assertEqual(len(snapshots), 2)
+            self.assertEqual(snapshots[-1]["catalog_version"], provisional["catalog_version"])
+            self.assertNotIn("label", snapshots[-1])
+            self.assertTrue(snapshots[-1]["terms"])
+
     def test_all_retained_versions_have_stable_unique_controls(self) -> None:
-        expected = {"asd-essentials-enterprise-it": 1, "cyber-essentials": 3, "ism": 63, "nist-800-53": 4, "nist-csf": 2, "nzism": 8}
+        expected = {"asd-essentials-enterprise-it": 1, "cyber-essentials": 3, "ism": 64, "nist-800-53": 4, "nist-csf": 2, "nzism": 8}
         self.assertEqual({key: len(value) for key, value in self.by_framework.items()}, expected)
-        self.assertEqual(len(self.snapshots), 81)
+        self.assertEqual(len(self.snapshots), 82)
         for snapshot in self.snapshots:
             controls = snapshot["controls"]
             self.assertTrue(controls, snapshot["catalog_version"])
@@ -72,7 +140,7 @@ class ParserTests(unittest.TestCase):
         self.assertEqual(sum(control["change_type"] == "withdrawn" for control in current["controls"].values()), 0)
 
     def test_reviewed_parser_regressions(self) -> None:
-        ism = self.by_framework["ism"]
+        ism = self.by_framework["ism"][:-1]
         self.assertEqual(sum(len(item["controls"]) for item in ism), 54_030)
         self.assertEqual(len(ism[-1]["controls"]), 1_194)
         self.assertEqual(sum(len(item["terms"]) for item in ism), 4_063)
@@ -88,8 +156,8 @@ class ParserTests(unittest.TestCase):
         if fallback:
             self.assertEqual(fallback["display_id"], "AC-2(1)")
 
-    def test_september_2026_oscal_is_the_current_complete_ism(self) -> None:
-        current = self.by_framework["ism"][-1]
+    def test_september_2026_oscal_is_the_retained_official_ism(self) -> None:
+        current = self.by_framework["ism"][-2]
         self.assertEqual(current["catalog_version"], "ISM-OSCAL-2026.09.4")
         active = [control for control in current["controls"].values() if control["change_type"] != "withdrawn"]
         self.assertEqual(sum(control["control_class"] == "ISM-control" for control in active), 1_143)
@@ -111,8 +179,8 @@ class ParserTests(unittest.TestCase):
         )
 
     def test_september_oscal_records_authoritative_changes_from_june(self) -> None:
-        june = self.by_framework["ism"][-2]
-        current = self.by_framework["ism"][-1]
+        june = self.by_framework["ism"][-3]
+        current = self.by_framework["ism"][-2]
         self.assertEqual(june["catalog_version"], "ISM-OSCAL-2026.06.18")
         self.assertEqual(current["catalog_version"], "ISM-OSCAL-2026.09.4")
 
@@ -203,8 +271,8 @@ class ParserTests(unittest.TestCase):
         retained_pdfs = [item for item in ledger if item["framework"] == "ism" and item["path"].endswith(".pdf")]
         self.assertEqual(retained_pdfs[-1]["version"], "ISM-PDF-2022-03")
         self.assertEqual(len(retained_pdfs), 45)
-        self.assertEqual(len(expected), sum(item["framework"] == "ism" and item["path"].endswith(".json")
-                                            for item in ledger))
+        retained_oscal = [item for item in ledger if item["path"].startswith("data/ism-oscal/")]
+        self.assertEqual(len(expected), len(retained_oscal))
 
     def test_original_oscal_parser_behaviour_is_retained(self) -> None:
         ism_ns_v1 = "https://cyber.gov.au/ns/ism/oscal/1.0"
@@ -382,14 +450,14 @@ class DatabaseTests(unittest.TestCase):
         validate_database(ROOT, database, ROOT / "ingestion/validation-contract.json")
         with sqlite3.connect(database) as connection:
             self.assertEqual(connection.execute("PRAGMA application_id").fetchone()[0], 1_381_321_777)
-            self.assertEqual(connection.execute("PRAGMA user_version").fetchone()[0], 6)
+            self.assertEqual(connection.execute("PRAGMA user_version").fetchone()[0], 7)
             self.assertEqual(connection.execute("PRAGMA integrity_check").fetchall(), [("ok",)])
             self.assertEqual(
                 dict(connection.execute("SELECT key, value FROM build_metadata"))["sqlite_version"],
                 sqlite3.sqlite_version,
             )
-            self.assertEqual(connection.execute("SELECT COUNT(*) FROM catalog_versions").fetchone()[0], 81)
-            self.assertEqual(connection.execute("SELECT COUNT(*) FROM source_files").fetchone()[0], 83)
+            self.assertEqual(connection.execute("SELECT COUNT(*) FROM catalog_versions").fetchone()[0], 82)
+            self.assertEqual(connection.execute("SELECT COUNT(*) FROM source_files").fetchone()[0], 84)
             self.assertEqual(connection.execute("SELECT COUNT(*) FROM attack_source_files").fetchone()[0], 1)
             self.assertEqual(connection.execute("SELECT COUNT(*) FROM attack_techniques").fetchone()[0], 697)
             self.assertEqual(

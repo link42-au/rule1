@@ -10,7 +10,7 @@
 
   type CatalogueState =
     | { status: "loading" }
-    | { status: "ready"; frameworks: Framework[]; controlCount: number | null }
+    | { status: "ready"; frameworks: Framework[]; controlCount: number | null; provisionalLabel?: string }
     | { status: "unavailable"; message: string };
 
   const siteName = "rule1";
@@ -53,7 +53,7 @@
         if (!mounted) return;
 
         curFramework = framework;
-        catalogue = { status: "ready", frameworks: availableFrameworks, controlCount: stats.controls };
+        catalogue = { status: "ready", frameworks: availableFrameworks, controlCount: stats.controls, provisionalLabel: stats.provisionalLabel };
       } catch {
         if (mounted) {
           dataClient = null;
@@ -91,7 +91,7 @@
     try {
       const stats = await dataClient.stats({ framework });
       if (curFramework === framework && catalogue.status === "ready") {
-        catalogue = { status: "ready", frameworks: availableFrameworks, controlCount: stats.controls };
+        catalogue = { status: "ready", frameworks: availableFrameworks, controlCount: stats.controls, provisionalLabel: stats.provisionalLabel };
       }
     } catch {
       if (curFramework === framework) {
@@ -175,7 +175,7 @@
       {/each}
     </div>
     {#if controlCount !== null}
-      <p class="landing-fw-count">{controlCount} controls</p>
+      <p class="landing-fw-count">{controlCount} controls{#if catalogue.status === "ready" && catalogue.provisionalLabel} · {catalogue.provisionalLabel}{/if}</p>
     {/if}
   {/if}
 

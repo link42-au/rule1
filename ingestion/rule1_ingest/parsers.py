@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import csv
+import hashlib
 import html
 import json
 import re
@@ -175,13 +176,18 @@ def _history(framework: str, parsed: list[tuple[dict[str, str], Snapshot]]) -> l
         for control_id in sorted(live):
             control = dict(live[control_id])
             explicit_withdrawal = control.pop("_withdrawn", False)
+            explicit_change = control.pop("_change_type", None)
             control["change_type"] = (
-                "withdrawn" if explicit_withdrawal else _changed(control, previous.get(control_id), framework)
+                "withdrawn" if explicit_withdrawal else explicit_change or _changed(control, previous.get(control_id), framework)
             )
             controls[control_id] = control
         for control_id in sorted(previous.keys() - live.keys()):
             withdrawn = dict(previous[control_id])
+            withdrawn.pop("_change_type", None)
             withdrawn["change_type"] = "withdrawn"
+            if snapshot.get("label"):
+                withdrawn["source"] = "provisional-overlay"
+                withdrawn["e8_levels"] = []
             controls[control_id] = withdrawn
         terms: dict[str, dict[str, Any]] = {}
         for term_id, raw_term in sorted(snapshot.get("terms", {}).items()):
@@ -197,6 +203,7 @@ def _history(framework: str, parsed: list[tuple[dict[str, str], Snapshot]]) -> l
             "framework": framework,
             "catalog_version": source["version"],
             "commit_date": source["date"],
+            **({"label": snapshot["label"]} if snapshot.get("label") else {}),
             "groups": snapshot.get("groups", []),
             "controls": controls,
             "terms": terms,
@@ -528,6 +535,79 @@ def _parse_ism_oscal(path: Path) -> Snapshot:
     return {"groups": groups, "controls": controls, "terms": _parse_ism_terms(catalog.get("groups", []))}
 
 
+def _parse_ism_overlay(
+    path: Path, source: dict[str, str], base_source: dict[str, str], base: Snapshot,
+) -> Snapshot:
+    payload = path.read_bytes()
+    if hashlib.sha256(payload).hexdigest() != source["sha256"]:
+        raise ValueError(f"ISM overlay checksum mismatch: {path}")
+    overlay = json.loads(payload)
+    if (overlay["format"] != "rule1-provisional-control-overlay-v1"
+            or overlay["release"] != source["version"] or overlay["source"] != source["origin"]):
+        raise ValueError(f"ISM overlay metadata does not match the ledger: {path}")
+    base_path = path.parents[2] / "ism-oscal/2026-09/ISM_catalog.json"
+    base_payload = base_path.read_bytes()
+    if (hashlib.sha256(base_payload).hexdigest() != overlay["base"]["sha256"]
+            or overlay["base"]["sha256"] != base_source["sha256"]
+            or json.loads(base_payload)["catalog"]["metadata"]["version"] != overlay["base"]["version"]
+            or base_source["path"] != "data/ism-oscal/2026-09/ISM_catalog.json"):
+        raise ValueError(f"ISM overlay base version or checksum mismatch: {base_path}")
+
+    controls = {
+        key: {**control, "e8_levels": [], "_change_type": "unchanged"}
+        for key, control in base["controls"].items()
+    }
+    groups = [{**group, "overview": None} for group in base["groups"]]
+    by_title = {
+        (group["parent_id"], _slug(group["title"]).replace("cyber-security", "cybersecurity")): group
+        for group in groups
+    }
+    seen: set[str] = set()
+    for operation in overlay["operations"]:
+        action = operation["op"]
+        display_id = operation["control_id"]
+        control_id = display_id.lower()
+        existing = controls.get(control_id)
+        if (not re.fullmatch(r"ISM-\d{4}", display_id) or control_id in seen
+                or action not in {"add", "replace", "withdraw"}
+                or (action == "add") == (existing is not None)
+                or (existing and existing["control_class"] != "ISM-control")):
+            raise ValueError(f"invalid ISM overlay operation: {action} {display_id}")
+        seen.add(control_id)
+        if action == "withdraw":
+            del controls[control_id]
+            continue
+
+        fields = operation["december"]
+        guideline = _ism_guideline_title(fields["section_path"][0])
+        parent = None
+        for depth, heading in enumerate(fields["section_path"]):
+            title = heading if depth else _ism_root_title(heading)
+            slug = _slug(title).replace("cyber-security", "cybersecurity")
+            key = (parent, slug)
+            if key not in by_title:
+                group_id = f"{parent}/{slug}" if parent else slug
+                by_title[key] = {"id": group_id, "title": title, "overview": None, "parent_id": parent}
+                groups.append(by_title[key])
+            group = by_title[key]
+            parent = group["id"]
+
+        raw_applicability = fields["applicability"]
+        controls[control_id] = {
+            "id": control_id, "display_id": display_id, "label": display_id,
+            "title": None, "control_class": "ISM-control", "statement": fields["statement"],
+            "section_id": parent, "section_title": group["title"], "guideline": guideline,
+            "revision": str(fields["revision"]), "updated": fields["updated"],
+            "source": "provisional-overlay", "e8_levels": [],
+            "applicability_raw": raw_applicability,
+            "applicability": raw_applicability if set(raw_applicability) <= {*_ALL_APPLICABILITY, "C"} else None,
+            "metadata": {"source_url": fields["source"]},
+            "_change_type": "new" if action == "add" else "modified",
+        }
+
+    return {"label": "December 2026 (provisional)", "groups": groups, "controls": controls, "terms": {}}
+
+
 def build_all_histories(root: Path) -> list[Snapshot]:
     """Parse every ingestible ledger version in ledger order."""
     root = root.resolve()
@@ -560,7 +640,13 @@ def build_all_histories(root: Path) -> list[Snapshot]:
         for source in sources:
             path = root / source["path"]
             parser = _parse_ism_oscal if framework == "ism" and path.suffix == ".json" else parsers[framework]
-            snapshot = parser(path)
+            if framework == "ism" and path.is_relative_to(root / "data/ism-provisional"):
+                if not parsed:
+                    raise ValueError(f"missing ISM overlay base for {path}")
+                base_source, base = parsed[-1]
+                snapshot = _parse_ism_overlay(path, source, base_source, base)
+            else:
+                snapshot = parser(path)
             parsed.append((source, snapshot))
         snapshots.extend(_history(framework, parsed))
     return snapshots
