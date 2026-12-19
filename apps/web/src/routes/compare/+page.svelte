@@ -4,6 +4,7 @@
   import { onMount } from "svelte";
   import { APPLICABILITY_CODES, comparisonCsv, comparisonRows, hasRetainedComplexity, type ComparisonSortColumn, type SortDirection } from "$lib/compare-model";
   import { frameworkFromUrl, versionPairFromUrl } from "$lib/catalogue-pages";
+  import { hasEssentialEightCoverage, ismVersionLabel } from "$lib/db/compare";
   import type { FrameworkId, Rule1DataClient } from "$lib/db/contracts";
   import { openRule1DataClient } from "$lib/db/rpc";
   import { LatestRequest } from "$lib/explorer/state";
@@ -30,8 +31,8 @@
   let filtered = $derived(comparisonRows(changes, framework, query, changeType, applicability, sortColumn, sortDirection));
   let showComplexity = $derived(hasRetainedComplexity(changes));
   let isISM = $derived(framework === "ism");
-  let provisionalComparison = $derived(versions.some((version) => version.provisionalLabel && (version.version === from || version.version === to)));
-  let showE8 = $derived(isISM && !provisionalComparison);
+  let missingE8Coverage = $derived(isISM && versions.some((version) => (version.version === from || version.version === to) && !hasEssentialEightCoverage(version)));
+  let showE8 = $derived(isISM && !missingE8Coverage);
 
   function syncUrl(): void {
     const url = new URL(window.location.href);
@@ -180,14 +181,14 @@
 
   {#if versions.length >= 2}
     <div class="cmp-selectors">
-      <label>From<select bind:value={from} onchange={changeFrom}>{#each fromOptions as version}<option value={version.version}>{version.provisionalLabel ?? version.version}</option>{/each}</select></label>
+      <label>From<select bind:value={from} onchange={changeFrom}>{#each fromOptions as version}<option value={version.version}>{isISM ? ismVersionLabel(version) : version.version}</option>{/each}</select></label>
       <span class="cmp-arrow">→</span>
-      <label>To<select bind:value={to} onchange={changeTo}>{#each toOptions as version}<option value={version.version}>{version.provisionalLabel ?? version.version}</option>{/each}</select></label>
+      <label>To<select bind:value={to} onchange={changeTo}>{#each toOptions as version}<option value={version.version}>{isISM ? ismVersionLabel(version) : version.version}</option>{/each}</select></label>
     </div>
   {/if}
 
-  {#if provisionalComparison}
-    <p class="cl-sub">The provisional comparison covers control changes. Essential Eight mappings remain scoped to their original editions.</p>
+  {#if missingE8Coverage}
+    <p class="cl-sub">Essential Eight comparison requires mappings for both editions. Historical mappings remain available in Explorer.</p>
   {/if}
 
   {#if status === "loading" || status === "empty" || status === "error"}<p class:error={status === "error"} class="status" aria-live="polite">{message}</p>{/if}

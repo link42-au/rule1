@@ -29,15 +29,9 @@ async function routeReviewedFixture(page: Page, testInfo: TestInfo): Promise<voi
       OR (control_id = 'ism-1511' AND mitigation_id = 'M1053');
     PRAGMA foreign_keys = OFF;
     DELETE FROM control_history
-      WHERE framework <> 'ism' OR catalog_version <> (
-        SELECT version FROM catalog_versions WHERE framework = 'ism' AND provisional_label IS NULL
-        ORDER BY ordinal DESC LIMIT 1
-      );
+      WHERE framework <> 'ism' OR catalog_version <> 'ISM-OSCAL-2026.09.4';
     DELETE FROM control_groups
-      WHERE framework <> 'ism' OR catalog_version <> (
-        SELECT version FROM catalog_versions WHERE framework = 'ism' AND provisional_label IS NULL
-        ORDER BY ordinal DESC LIMIT 1
-      );
+      WHERE framework <> 'ism' OR catalog_version <> 'ISM-OSCAL-2026.09.4';
     DELETE FROM attack_procedures;
     DELETE FROM attack_procedure_entities;
     VACUUM;`);

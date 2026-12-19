@@ -371,7 +371,7 @@ describe("Rule1 query dispatcher", () => {
     const detailSql = executor.calls.find((call) => call.name === "control")?.sql ?? "";
     expect(detailSql).toContain("g.catalog_version = h.catalog_version");
     expect(executor.calls.find((call) => call.name === "e8-mappings")?.bind).toEqual(["ism", "v2", "ism-1"]);
-    expect(executor.calls.find((call) => call.name === "annotation")?.bind).toEqual(["ism", "ism-1"]);
+    expect(executor.calls.find((call) => call.name === "annotation")?.bind).toEqual(["ism", "ism-1", "v2"]);
   });
 
   it("does not query Essential Eight mappings for non-ISM control details", async () => {
@@ -874,11 +874,11 @@ describe("Rule1 query dispatcher", () => {
     database.close();
   });
 
-  it("compares provisional ISM controls without interpreting missing E8 mappings as changes", async () => {
+  it("compares official December ISM controls without interpreting missing E8 mappings as changes", async () => {
     const executor = new FixtureExecutor({
       versions: [
         { version: "september", date: "2026-09-04" },
-        { version: "2026-12", date: "2026-12-01", provisional_label: "December 2026 (provisional)" },
+        { version: "2026-12", date: "2026-12-18" },
       ],
       "compare-snapshot": (bind) => [
         { control_id: "ism-1", statement: "Retained.", e8_levels: bind[1] === "september" ? '["ML1"]' : null },
@@ -887,8 +887,7 @@ describe("Rule1 query dispatcher", () => {
     });
     await expect(dispatchRule1Query(executor, "versions", { framework: "ism" })).resolves.toContainEqual({
       version: "2026-12",
-      date: "2026-12-01",
-      provisionalLabel: "December 2026 (provisional)",
+      date: "2026-12-18",
     });
     await expect(
       dispatchRule1Query(executor, "compare", { framework: "ism", from: "september", to: "2026-12" }),

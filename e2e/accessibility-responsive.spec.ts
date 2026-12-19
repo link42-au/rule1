@@ -256,7 +256,7 @@ test("AI Summary switches between factual and Professional descriptions and reme
   await expect(page.locator(".ai-summary-block")).toHaveText(professional);
 });
 
-test("provisional December keeps September ATT&CK mappings off December controls", async ({ page }, testInfo) => {
+test("official December keeps September ATT&CK mappings off December controls", async ({ page }, testInfo) => {
   const backendRequests: string[] = [];
   page.on("request", (request) => {
     const url = new URL(request.url());
@@ -273,7 +273,7 @@ test("provisional December keeps September ATT&CK mappings off December controls
     const attackTab = page.getByRole("tab", { name: "ATT&CK" });
     await expect(attackTab).toHaveAttribute("aria-selected", "true");
     await expect(page.getByRole("heading", { name: "MITRE ATT&CK mappings" })).toBeVisible();
-    await expect(page.locator(".control-header").getByText("December 2026 (provisional)")).toBeVisible();
+    await expect(page.locator(".control-header").getByText("December 2026")).toBeVisible();
     await expect(page.getByText("No reviewed ATT&CK mappings to mitigations")).toBeVisible();
     await expect(page.locator("article.mitigation-card")).toHaveCount(0);
     await assertDocumentDoesNotOverflow(page);

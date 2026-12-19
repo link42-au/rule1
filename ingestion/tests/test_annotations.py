@@ -3,6 +3,7 @@ from __future__ import annotations
 import hashlib
 import io
 import json
+import sqlite3
 import tempfile
 import unittest
 import urllib.error
@@ -85,12 +86,27 @@ class AnnotationCacheTests(unittest.TestCase):
         self.assertEqual(MODEL, "nvidia/nemotron-3-ultra-550b-a55b:free")
         self.assertEqual(PROMPT_VERSION, "legacy-rule1-v1")
 
-    def test_targeted_review_guidance_is_in_prompt_and_input_hash(self) -> None:
-        self.assertEqual(set(CONTROL_REVIEW_GUIDANCE), TARGETED_REVIEW_IDS)
+    @classmethod
+    def setUpClass(cls) -> None:
         with tempfile.TemporaryDirectory() as directory:
             database = Path(directory) / "rule1.sqlite3"
             build_database(ROOT, database)
-            controls = {item["control_id"]: item for item in load_current_controls(database)}
+            cls.december_controls = load_current_controls(database)
+            # Exercise the September generation regressions with December excluded.
+            with sqlite3.connect(database) as connection:
+                connection.execute(
+                    "UPDATE catalog_versions SET provisional_label = 'test fixture' "
+                    "WHERE framework = 'ism' AND version = '2026-12'"
+                )
+            cls.september_controls = load_current_controls(database)
+
+    def test_latest_official_generation_targets_december(self) -> None:
+        self.assertEqual(len(self.december_controls), 1_179)
+        self.assertEqual({item["catalog_version"] for item in self.december_controls}, {"2026-12"})
+
+    def test_targeted_review_guidance_is_in_prompt_and_input_hash(self) -> None:
+        self.assertEqual(set(CONTROL_REVIEW_GUIDANCE), TARGETED_REVIEW_IDS)
+        controls = {item["control_id"]: item for item in self.september_controls}
         targeted = controls["ism-0043"]
         self.assertIn(TARGETED_REVIEW_RULES, targeted["review_guidance"])
         self.assertIn("all eight incident response plan elements", targeted["review_guidance"])
@@ -113,10 +129,7 @@ class AnnotationCacheTests(unittest.TestCase):
         self.assertEqual(input_sha256(unrelated), cache["ism-0009"]["input_sha256"])
 
     def test_reviewed_targeted_controls_are_current_in_final_cache(self) -> None:
-        with tempfile.TemporaryDirectory() as directory:
-            database = Path(directory) / "rule1.sqlite3"
-            build_database(ROOT, database)
-            controls = load_current_controls(database)
+        controls = self.september_controls
         payload = load_cache(ROOT / "annotations/ism.json")
         _, stale, adopted = prepare_generation(controls, payload)
         self.assertEqual(stale, [])
@@ -141,10 +154,7 @@ class AnnotationCacheTests(unittest.TestCase):
         self.assertEqual(len(current), 1_143)
 
     def test_generation_plan_uses_direct_oscal_delta_from_legacy_text(self) -> None:
-        with tempfile.TemporaryDirectory() as directory:
-            database = Path(directory) / "rule1.sqlite3"
-            build_database(ROOT, database)
-            controls = load_current_controls(database)
+        controls = self.september_controls
         manifest = json.loads((ROOT / "annotations/legacy-preservation.json").read_text(encoding="utf-8"))
         payload = {"annotations": [
             {
