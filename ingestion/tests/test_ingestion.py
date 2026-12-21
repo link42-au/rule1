@@ -8,7 +8,9 @@ import tempfile
 import unittest
 from collections import Counter
 from pathlib import Path
+from unittest.mock import patch
 
+from rule1_ingest.annotations import load_cache
 from rule1_ingest.build import _insert_attack_assessments, build_database
 from rule1_ingest.parsers import (
     _changed,
@@ -16,7 +18,6 @@ from rule1_ingest.parsers import (
     _ism_guideline_title,
     _parse_ce,
     _parse_ism_oscal,
-    _parse_ism_overlay,
     build_all_histories,
 )
 from rule1_ingest.validate import validate_database, write_contract
@@ -33,71 +34,27 @@ class ParserTests(unittest.TestCase):
             for framework in {item["framework"] for item in cls.snapshots}
         }
 
-    def test_december_provisional_overlay(self) -> None:
+    def test_official_december_source_reuses_the_catalogue_key(self) -> None:
         september, december = self.by_framework["ism"][-2:]
         self.assertEqual(september["catalog_version"], "ISM-OSCAL-2026.09.4")
         self.assertEqual(december["catalog_version"], "2026-12")
-        self.assertEqual(december["label"], "December 2026 (provisional)")
+        self.assertEqual(december["commit_date"], "2026-12-18")
+        self.assertNotIn("label", december)
         controls = december["controls"]
         self.assertEqual(
             Counter(row["change_type"] for row in controls.values()
                     if row["control_class"] == "ISM-control"),
-            {"new": 66, "modified": 28, "withdrawn": 30, "unchanged": 1085},
+            {"new": 66, "modified": 40, "withdrawn": 30, "unchanged": 1073},
         )
         self.assertEqual(controls["ism-0300"]["revision"], "11")
         self.assertEqual(controls["ism-1690"]["change_type"], "withdrawn")
+        self.assertEqual(controls["ism-2169"]["applicability"], ["NC", "OS", "P", "S", "TS"])
+        self.assertEqual(controls["ism-0123"]["change_type"], "unchanged")
         self.assertTrue(all(not row["e8_levels"] for row in controls.values()))
-        ambiguous = [row for row in controls.values() if "TS<" in row["applicability_raw"]]
-        self.assertEqual(len(ambiguous), 1)
-        self.assertIsNone(ambiguous[0]["applicability"])
-        self.assertEqual(december["terms"], {})
-
-    def test_december_overlay_rejects_a_changed_september_base(self) -> None:
-        sources = json.loads((ROOT / "data/source-ledger.json").read_bytes())["sources"]
-        base_source = next(source for source in sources if source["version"] == "ISM-OSCAL-2026.09.4")
-        overlay_source = next(source for source in sources if source["version"] == "2026-12")
-        with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
-            base_path = root / base_source["path"]
-            overlay_path = root / overlay_source["path"]
-            for path in (base_path, overlay_path):
-                path.parent.mkdir(parents=True, exist_ok=True)
-                path.write_bytes((ROOT / path.relative_to(root)).read_bytes())
-            base_path.write_bytes(base_path.read_bytes() + b"\n")
-            with self.assertRaisesRegex(ValueError, "base version or checksum mismatch"):
-                _parse_ism_overlay(overlay_path, overlay_source, base_source, {})
-
-    def test_official_december_source_reuses_the_catalogue_key(self) -> None:
-        sources = json.loads((ROOT / "data/source-ledger.json").read_bytes())["sources"]
-        base = next(source for source in sources if source["version"] == "ISM-OSCAL-2026.09.4")
-        overlay = next(source for source in sources if source["version"] == "2026-12")
-        with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
-            for source in (base, overlay):
-                path = root / source["path"]
-                path.parent.mkdir(parents=True, exist_ok=True)
-                path.write_bytes((ROOT / source["path"]).read_bytes())
-            ledger = root / "data/source-ledger.json"
-            ledger.write_text(json.dumps({"sources": [base, overlay]}), encoding="utf-8")
-            provisional = build_all_histories(root)[-1]
-
-            # Use an OSCAL fixture to exercise source routing before December OSCAL exists.
-            official_path = root / "data/ism-oscal/2026-12/ISM_catalog.json"
-            official_path.parent.mkdir(parents=True)
-            fixture = json.loads((root / base["path"]).read_bytes())
-            fixture["catalog"]["metadata"]["version"] = "test-official-december"
-            official_path.write_text(json.dumps(fixture), encoding="utf-8")
-            official = {
-                **overlay,
-                "path": str(official_path.relative_to(root)),
-                "sha256": hashlib.sha256(official_path.read_bytes()).hexdigest(),
-            }
-            ledger.write_text(json.dumps({"sources": [base, official]}), encoding="utf-8")
-            snapshots = build_all_histories(root)
-            self.assertEqual(len(snapshots), 2)
-            self.assertEqual(snapshots[-1]["catalog_version"], provisional["catalog_version"])
-            self.assertNotIn("label", snapshots[-1])
-            self.assertTrue(snapshots[-1]["terms"])
+        self.assertEqual(sum(bool(group["overview"]) for group in december["groups"]), 549)
+        self.assertEqual(Counter(term["change_type"] for term in december["terms"].values()),
+                         {"new": 7, "unchanged": 253})
+        self.assertEqual(december["terms"]["credible-attack-path"]["change_type"], "new")
 
     def test_all_retained_versions_have_stable_unique_controls(self) -> None:
         expected = {"asd-essentials-enterprise-it": 1, "cyber-essentials": 3, "ism": 64, "nist-800-53": 4, "nist-csf": 2, "nzism": 8}
@@ -232,6 +189,7 @@ class ParserTests(unittest.TestCase):
             "2024-09": "2024.10.4", "2024-12": "2024.12.19", "2025-03": "2025.03.31",
             "2025-06": "2025.07.16", "2025-09": "2025.10.8", "2025-12": "2025.12.9",
             "2026-03": "2026.03.24", "2026-06": "2026.06.18", "2026-09": "2026.09.4",
+            "2026-12": "2026.12.18",
         }
         profile_verified_e8_digests = {
             "2022-06": "06513f48efc0570ab68e79061ebb98bde95ce87f77e53ec59e3b3853496f07e2",
@@ -266,7 +224,10 @@ class ParserTests(unittest.TestCase):
             mapping_digest = hashlib.sha256(
                 json.dumps(mapping, sort_keys=True, separators=(",", ":")).encode()
             ).hexdigest()
-            self.assertEqual(mapping_digest, profile_verified_e8_digests[directory])
+            if directory == "2026-12":
+                self.assertEqual(mapping, {})
+            else:
+                self.assertEqual(mapping_digest, profile_verified_e8_digests[directory])
         ledger = json.loads((ROOT / "data/source-ledger.json").read_text(encoding="utf-8"))["sources"]
         retained_pdfs = [item for item in ledger if item["framework"] == "ism" and item["path"].endswith(".pdf")]
         self.assertEqual(retained_pdfs[-1]["version"], "ISM-PDF-2022-03")
@@ -574,13 +535,13 @@ class DatabaseTests(unittest.TestCase):
                     "('19.2','relationship--orphan','malware--absent','T1110',"
                     "'Orphan procedure example','[]')"
                 )
-            self.assertEqual(connection.execute("SELECT COUNT(*) FROM term_history").fetchone()[0], 4_063)
-            self.assertEqual(connection.execute("SELECT COUNT(*) FROM annotations").fetchone()[0], 1_146)
+            self.assertEqual(connection.execute("SELECT COUNT(*) FROM term_history").fetchone()[0], 4_323)
+            self.assertEqual(connection.execute("SELECT COUNT(*) FROM annotations").fetchone()[0], 1_212)
             annotation = connection.execute(
                 "SELECT catalog_version, ai_view, ai_view_snarky FROM annotations "
                 "WHERE framework='ism' AND control_id='ism-0043'"
             ).fetchone()
-            self.assertEqual(annotation[0], "ISM-OSCAL-2026.09.4")
+            self.assertEqual(annotation[0], "2026-12")
             self.assertIn("incident response plan", annotation[1].lower())
             self.assertIn("plan sits on a shelf", annotation[2])
             self.assertEqual(connection.execute(
@@ -598,6 +559,32 @@ class DatabaseTests(unittest.TestCase):
             write_contract(ROOT, database, generated_contract)
             contract = json.loads(generated_contract.read_text(encoding="utf-8"))
             self.assertNotIn("sqlite_version", contract)
+
+    def test_versioned_annotations_require_intact_originals_and_reviewed_revisions(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            database = Path(directory) / "rule1.sqlite3"
+            build_database(ROOT, database, self.snapshots)
+            for field, value, message in (
+                ("ai_view_snarky", "Tampered.", "annotation changed: ism-1807"),
+                ("catalog_version", "2026-12", "annotation has the wrong edition: ism-1807"),
+            ):
+                with self.subTest(field=field):
+                    payload = load_cache(ROOT / "annotations/ism.json")
+                    original = next(row for row in payload["annotations"] if row["control_id"] == "ism-1807")
+                    original[field] = value
+                    with patch("rule1_ingest.validate.load_cache", return_value=payload):
+                        with self.assertRaisesRegex(ValueError, message):
+                            validate_database(ROOT, database, require_complete_annotations=True)
+            payload = load_cache(ROOT / "annotations/ism.json")
+            original = next(row for row in payload["annotations"] if row["control_id"] == "ism-0298")
+            payload["versioned_annotations"].append({
+                **original,
+                "catalog_version": "ISM-OSCAL-2026.09.4",
+                "ai_view": "Unauthorised replacement.",
+            })
+            with patch("rule1_ingest.validate.load_cache", return_value=payload):
+                with self.assertRaisesRegex(ValueError, "no reviewed protected control revision.*ism-0298"):
+                    validate_database(ROOT, database, require_complete_annotations=True)
 
 
 if __name__ == "__main__":

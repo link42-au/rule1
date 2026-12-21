@@ -3,6 +3,7 @@ from __future__ import annotations
 import hashlib
 import io
 import json
+import sqlite3
 import tempfile
 import unittest
 import urllib.error
@@ -17,10 +18,13 @@ from rule1_ingest.annotations import (
     TARGETED_REVIEW_RULES,
     _batch_prompt,
     LEGACY_MANIFEST_SHA256,
+    annotations_for_version,
+    cache_status,
     call_openrouter,
     description_sha256,
     extract_annotation_arguments,
     input_sha256,
+    generate,
     generate_batch,
     load_cache,
     load_current_controls,
@@ -63,7 +67,8 @@ class AnnotationCacheTests(unittest.TestCase):
 
     def test_cache_serialization_is_canonical_and_sorted(self) -> None:
         source = load_cache(ROOT / "annotations/ism.json")
-        source["annotations"] = list(reversed(source["annotations"][:2]))
+        source["annotations"].reverse()
+        source["versioned_annotations"].reverse()
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "cache.json"
             write_cache(path, source)
@@ -72,6 +77,20 @@ class AnnotationCacheTests(unittest.TestCase):
             self.assertEqual(path.read_bytes(), first)
             ids = [row["control_id"] for row in load_cache(path)["annotations"]]
             self.assertEqual(ids, sorted(ids))
+
+    def test_cache_rejects_duplicate_versioned_rows_and_missing_originals(self) -> None:
+        payload = load_cache(ROOT / "annotations/ism.json")
+        row = payload["versioned_annotations"][0]
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "cache.json"
+            for invalid in (
+                {**payload, "versioned_annotations": [row, row]},
+                {**payload, "versioned_annotations": [{**row, "control_id": "ism-missing"}]},
+                {**payload, "versioned_annotations": [{**row, "catalog_version": "ISM-OSCAL-2026.09.4"}]},
+            ):
+                write_cache(path, invalid)
+                with self.assertRaisesRegex(ValueError, "duplicate|invalid versioned annotation"):
+                    load_cache(path)
 
     def test_input_hash_covers_prompt_input_model_and_version(self) -> None:
         item = {
@@ -85,12 +104,27 @@ class AnnotationCacheTests(unittest.TestCase):
         self.assertEqual(MODEL, "nvidia/nemotron-3-ultra-550b-a55b:free")
         self.assertEqual(PROMPT_VERSION, "legacy-rule1-v1")
 
-    def test_targeted_review_guidance_is_in_prompt_and_input_hash(self) -> None:
-        self.assertEqual(set(CONTROL_REVIEW_GUIDANCE), TARGETED_REVIEW_IDS)
+    @classmethod
+    def setUpClass(cls) -> None:
         with tempfile.TemporaryDirectory() as directory:
             database = Path(directory) / "rule1.sqlite3"
             build_database(ROOT, database)
-            controls = {item["control_id"]: item for item in load_current_controls(database)}
+            cls.december_controls = load_current_controls(database)
+            # Exercise the September generation regressions with December excluded.
+            with sqlite3.connect(database) as connection:
+                connection.execute(
+                    "UPDATE catalog_versions SET provisional_label = 'test fixture' "
+                    "WHERE framework = 'ism' AND version = '2026-12'"
+                )
+            cls.september_controls = load_current_controls(database)
+
+    def test_latest_official_generation_targets_december(self) -> None:
+        self.assertEqual(len(self.december_controls), 1_179)
+        self.assertEqual({item["catalog_version"] for item in self.december_controls}, {"2026-12"})
+
+    def test_targeted_review_guidance_is_in_prompt_and_input_hash(self) -> None:
+        self.assertEqual(set(CONTROL_REVIEW_GUIDANCE), TARGETED_REVIEW_IDS)
+        controls = {item["control_id"]: item for item in self.september_controls}
         targeted = controls["ism-0043"]
         self.assertIn(TARGETED_REVIEW_RULES, targeted["review_guidance"])
         self.assertIn("all eight incident response plan elements", targeted["review_guidance"])
@@ -106,45 +140,119 @@ class AnnotationCacheTests(unittest.TestCase):
 
         unrelated = controls["ism-0009"]
         self.assertNotIn("review_guidance", unrelated)
-        cache = {
-            row["control_id"]: row
-            for row in load_cache(ROOT / "annotations/ism.json")["annotations"]
-        }
-        self.assertEqual(input_sha256(unrelated), cache["ism-0009"]["input_sha256"])
+        december = next(item for item in self.december_controls if item["control_id"] == "ism-0009")
+        cache = annotations_for_version(load_cache(ROOT / "annotations/ism.json"), "2026-12")
+        self.assertEqual(input_sha256(december), cache[("ism", "ism-0009")]["input_sha256"])
 
     def test_reviewed_targeted_controls_are_current_in_final_cache(self) -> None:
-        with tempfile.TemporaryDirectory() as directory:
-            database = Path(directory) / "rule1.sqlite3"
-            build_database(ROOT, database)
-            controls = load_current_controls(database)
+        controls = self.december_controls
         payload = load_cache(ROOT / "annotations/ism.json")
         _, stale, adopted = prepare_generation(controls, payload)
         self.assertEqual(stale, [])
         self.assertEqual(adopted, 0)
 
-    def test_oscal_reconciliation_preserves_reviewed_description_corpus(self) -> None:
+    def test_december_uses_exact_move_prose_and_versioned_obligation_changes(self) -> None:
         payload = load_cache(ROOT / "annotations/ism.json")
-        corpus = [
-            (row["control_id"], row["ai_view"], row["ai_view_snarky"])
-            for row in payload["annotations"]
-        ]
+        september = annotations_for_version(payload, "ISM-OSCAL-2026.09.4")
+        december = annotations_for_version(payload, "2026-12")
+        key = ("ism", "ism-1807")
+        for voice in ("ai_view", "ai_view_snarky"):
+            self.assertRegex(september[key][voice], r"fortnight|fourteen|two weeks")
+            self.assertIn("daily", december[key][voice])
+            self.assertNotRegex(december[key][voice], r"fortnight|fourteen|two weeks")
+        key = ("ism", "ism-0298")
+        self.assertEqual(december[key]["catalog_version"], "2026-12")
         self.assertEqual(
-            hashlib.sha256(
-                json.dumps(corpus, ensure_ascii=False, separators=(",", ":")).encode()
-            ).hexdigest(),
-            "f627d9b46d4a050ddef54a4dcd50dd8708669f680651c6b716236121df296cd8",
+            description_sha256(december[key]),
+            "43417754f5a6cc702a73890a087015609152bb09e604a7a326659f7bba3f3e58",
         )
-        current = [
-            row for row in payload["annotations"]
-            if row["catalog_version"] == "ISM-OSCAL-2026.09.4"
+        self.assertEqual(sum(row["catalog_version"] == "2026-12" for row in december.values()), 1_179)
+        self.assertEqual(len(december), 1_212)
+
+    def test_coverage_rejects_missing_versioned_pair_and_stale_digest(self) -> None:
+        for missing in (True, False):
+            with self.subTest(missing=missing), tempfile.TemporaryDirectory() as directory:
+                payload = load_cache(ROOT / "annotations/ism.json")
+                rows = payload["versioned_annotations"]
+                row = next(row for row in rows if row["control_id"] == "ism-1807")
+                if missing:
+                    rows.remove(row)
+                else:
+                    row["input_sha256"] = "0" * 64
+                path = Path(directory) / "cache.json"
+                write_cache(path, payload)
+                with patch("rule1_ingest.annotations.load_current_controls", return_value=self.december_controls):
+                    self.assertEqual(cache_status(Path("unused"), path), (1_179, 1_178, 1))
+                _, stale, adopted = prepare_generation(self.december_controls, payload)
+                self.assertEqual([item["control_id"] for item in stale], ["ism-1807"])
+                self.assertEqual(adopted, 0)
+
+    def test_generation_restores_missing_override_without_replacing_original(self) -> None:
+        key = ("ism", "ism-1807")
+        payload = load_cache(ROOT / "annotations/ism.json")
+        original = annotations_for_version(payload, "ISM-OSCAL-2026.09.4")[key]
+        december = annotations_for_version(payload, "2026-12")[key]
+        payload["versioned_annotations"].remove(december)
+        item = next(item for item in self.december_controls if item["control_id"] == key[1])
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "cache.json"
+            write_cache(path, payload)
+            with (
+                patch("rule1_ingest.annotations.load_current_controls", return_value=self.december_controls),
+                patch("rule1_ingest.annotations.generate_batch", return_value=[december]) as batch,
+            ):
+                self.assertEqual(generate(Path("unused"), path, "mock-key", 25), (1, 1))
+            batch.assert_called_once_with([item], "mock-key")
+            regenerated = load_cache(path)
+            self.assertEqual(annotations_for_version(regenerated, "ISM-OSCAL-2026.09.4")[key], original)
+            restored = annotations_for_version(regenerated, "2026-12")[key]
+            self.assertIn(restored, regenerated["versioned_annotations"])
+            self.assertEqual(restored["input_sha256"], input_sha256(item))
+            self.assertEqual(description_sha256(restored), description_sha256(december))
+
+    def test_generation_rejects_unreviewed_protected_changes_before_checkpoint(self) -> None:
+        payload = load_cache(ROOT / "annotations/ism.json")
+        ordinary = next(
+            row for row in payload["annotations"] if row["control_id"] == "ism-0009"
+        )
+        ordinary_item = next(item for item in self.december_controls if item["control_id"] == "ism-0009")
+        protected_item = next(item for item in self.december_controls if item["control_id"] == "ism-1807")
+        ordinary["catalog_version"] = "earlier"
+        controls = [
+            {**ordinary_item, "catalog_version": "future", "current_change_type": "unchanged"},
+            {**protected_item, "catalog_version": "future"},
         ]
-        self.assertEqual(len(current), 1_143)
+        payload["versioned_annotations"] = [
+            row for row in payload["versioned_annotations"] if row["control_id"] != "ism-1807"
+        ]
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "cache.json"
+            write_cache(path, payload)
+            before = path.read_bytes()
+            with (
+                patch("rule1_ingest.annotations.load_current_controls", return_value=controls),
+                patch("rule1_ingest.annotations.generate_batch") as batch,
+            ):
+                with self.assertRaisesRegex(ValueError, "no reviewed protected control revision.*ism-1807"):
+                    generate(Path("unused"), path, "mock-key", 25)
+            batch.assert_not_called()
+            self.assertEqual(path.read_bytes(), before)
+
+    def test_same_edition_stale_digest_is_not_silently_adopted(self) -> None:
+        item = next(
+            item for item in self.december_controls
+            if item["current_change_type"] == "unchanged" and "review_guidance" not in item
+        )
+        payload = load_cache(ROOT / "annotations/ism.json")
+        row = annotations_for_version(payload, "2026-12")[("ism", item["control_id"])]
+        row["input_sha256"] = "0" * 64
+        _, stale, adopted = prepare_generation(self.december_controls, payload)
+        self.assertEqual(stale, [item])
+        self.assertEqual(adopted, 0)
+        self.assertEqual(row["input_sha256"], "0" * 64)
 
     def test_generation_plan_uses_direct_oscal_delta_from_legacy_text(self) -> None:
-        with tempfile.TemporaryDirectory() as directory:
-            database = Path(directory) / "rule1.sqlite3"
-            build_database(ROOT, database)
-            controls = load_current_controls(database)
+        controls = self.september_controls
         manifest = json.loads((ROOT / "annotations/legacy-preservation.json").read_text(encoding="utf-8"))
         payload = {"annotations": [
             {

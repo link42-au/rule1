@@ -13,7 +13,7 @@ import type {
   TermDetail,
   VersionRow,
 } from "@rule1/shared";
-import { compareSnapshots, type ComparisonRecord } from "./compare";
+import { compareSnapshots, hasEssentialEightCoverage, type ComparisonRecord } from "./compare";
 import {
   canonicalFrameworkId,
   type AttackMapping,
@@ -654,8 +654,8 @@ async function control(executor: QueryExecutor, params: ControlParams): Promise<
       : executor.all<Row>(
           `/* rule1:annotation */
       SELECT ai_view, ai_view_snarky, links, impls, updated_at FROM annotations
-      WHERE framework = ? AND control_id = ? LIMIT 1`,
-          [framework, id],
+      WHERE framework = ? AND control_id = ? AND catalog_version = ? LIMIT 1`,
+          [framework, id, text(latestRow.catalog_version)],
         ),
   ]);
   const latest = decodeRevision(latestRow, true);
@@ -745,8 +745,9 @@ async function graph(executor: QueryExecutor, params: ControlParams): Promise<Gr
 async function compare(executor: QueryExecutor, params: CompareParams) {
   const framework = canonicalFrameworkId(params.framework);
   const known = new Map((await versions(executor, { framework })).map((row) => [row.version, row]));
-  if (!known.has(params.from) || !known.has(params.to))
-    throw new RangeError("Comparison version does not belong to framework");
+  const from = known.get(params.from);
+  const to = known.get(params.to);
+  if (!from || !to) throw new RangeError("Comparison version does not belong to framework");
   if (params.from === params.to) return compareSnapshots(framework, params.from, params.to, [], []);
   const sql = `/* rule1:compare-snapshot */
     SELECT control_id, display_id, label, title, statement, change_type, applicability, e8_levels,
@@ -763,7 +764,7 @@ async function compare(executor: QueryExecutor, params: CompareParams) {
     params.to,
     before,
     after,
-    Boolean(known.get(params.from)?.provisionalLabel || known.get(params.to)?.provisionalLabel),
+    framework === "ism" && (!hasEssentialEightCoverage(from) || !hasEssentialEightCoverage(to)),
   );
 }
 

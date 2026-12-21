@@ -1,6 +1,15 @@
-import type { ChangeRow, CompareResponse } from "@rule1/shared";
+import type { ChangeRow, CompareResponse, VersionRow } from "@rule1/shared";
 import type { FrameworkId } from "./contracts";
 import { jsonArray, jsonObject, nullableText, text } from "./decode";
+
+export function hasEssentialEightCoverage(version: VersionRow): boolean {
+  // ASD omitted Essential Eight assertions from its official December 2026 catalog.
+  return !version.provisionalLabel && version.version !== "2026-12";
+}
+
+export function ismVersionLabel(version: Pick<VersionRow, "version" | "provisionalLabel">): string {
+  return version.provisionalLabel ?? (version.version === "2026-12" ? "December 2026" : version.version);
+}
 
 export interface ComparisonRecord extends Record<string, unknown> {
   control_id: string;

@@ -136,7 +136,7 @@ def _canonical_nist_csf_id(value: str) -> str:
 
 
 def _changed(current: dict[str, Any], previous: dict[str, Any] | None,
-             framework: str | None = None) -> str:
+             framework: str | None = None, *, omit_e8: bool = False) -> str:
     if previous is None:
         return "new"
     pdf_to_oscal = previous.get("source") == "pdf" and current.get("source") == "oscal"
@@ -152,6 +152,8 @@ def _changed(current: dict[str, Any], previous: dict[str, Any] | None,
         "control_class", "e8_levels",
     )
     for key in visible:
+        if omit_e8 and key == "e8_levels":
+            continue
         current_value, previous_value = current.get(key), previous.get(key)
         if framework == "nist-csf" and key in {"display_id", "label", "title"}:
             current_value = _canonical_nist_csf_id(str(current_value or ""))
@@ -171,6 +173,8 @@ def _history(framework: str, parsed: list[tuple[dict[str, str], Snapshot]]) -> l
     previous: dict[str, dict[str, Any]] = {}
     previous_terms: dict[str, dict[str, Any]] = {}
     for source, snapshot in parsed:
+        # ASD's December 2026 OSCAL release omits Essential Eight coverage.
+        omit_e8 = framework == "ism" and source["version"] == "2026-12"
         live = snapshot["controls"]
         controls: dict[str, dict[str, Any]] = {}
         for control_id in sorted(live):
@@ -178,7 +182,9 @@ def _history(framework: str, parsed: list[tuple[dict[str, str], Snapshot]]) -> l
             explicit_withdrawal = control.pop("_withdrawn", False)
             explicit_change = control.pop("_change_type", None)
             control["change_type"] = (
-                "withdrawn" if explicit_withdrawal else explicit_change or _changed(control, previous.get(control_id), framework)
+                "withdrawn" if explicit_withdrawal else explicit_change or _changed(
+                    control, previous.get(control_id), framework, omit_e8=omit_e8,
+                )
             )
             controls[control_id] = control
         for control_id in sorted(previous.keys() - live.keys()):
@@ -187,6 +193,7 @@ def _history(framework: str, parsed: list[tuple[dict[str, str], Snapshot]]) -> l
             withdrawn["change_type"] = "withdrawn"
             if snapshot.get("label"):
                 withdrawn["source"] = "provisional-overlay"
+            if omit_e8 or snapshot.get("label"):
                 withdrawn["e8_levels"] = []
             controls[control_id] = withdrawn
         terms: dict[str, dict[str, Any]] = {}

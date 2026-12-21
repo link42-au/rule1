@@ -108,11 +108,9 @@
     ]
   },
   "page_size": 4096,
-  "provisional_versions": {
-    "2026-12": "December 2026 (provisional)"
-  },
+  "provisional_versions": {},
   "row_counts": {
-    "annotations": 1146,
+    "annotations": 1212,
     "attack_mitigation_techniques": 1448,
     "attack_mitigations": 44,
     "attack_procedure_entities": 1057,
@@ -123,15 +121,15 @@
     "catalog_versions": 82,
     "control_attack_assessments": 1143,
     "control_attack_mitigation_mappings": 599,
-    "control_groups": 13086,
+    "control_groups": 13083,
     "control_history": 71203,
     "e8_mappings": 4213,
     "frameworks": 6,
     "source_files": 84,
-    "term_history": 4063
+    "term_history": 4323
   },
   "schema_sha256": "6eaa02745f3a7b04b7886b910b00b58cc190b06733afbf3273097289f7b8bea7",
-  "source_ledger_sha256": "1fc4a5313ca014d6c1564621f1212486f65170a9cd189d422ddcc092b1805818",
+  "source_ledger_sha256": "d651b8cba492f8154eed796705de0faaf026ad37cf1aca4033eb7b050216dded",
   "tables": [
     "annotations",
     "attack_mitigation_techniques",
@@ -181,9 +179,9 @@
     },
     "ism": {
       "2026-12": {
-        "control_groups": 580,
+        "control_groups": 577,
         "control_history": 1258,
-        "term_history": 0
+        "term_history": 260
       },
       "ISM-OSCAL-2022.09.14": {
         "control_groups": 481,

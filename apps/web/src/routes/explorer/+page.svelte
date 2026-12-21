@@ -839,7 +839,8 @@
     {:else if detail}
       <article class="control-detail">
         <header class="control-header">
-          {#if detail.latest.provisionalLabel}<p class="catalogue-notice"><strong>{detail.latest.provisionalLabel}</strong></p>{/if}
+          {#if detail.latest.provisionalLabel}<p class="catalogue-notice"><strong>{detail.latest.provisionalLabel}</strong></p>
+          {:else if framework === "ism" && detail.latest.catalog_version === "2026-12"}<p class="catalogue-notice"><strong>December 2026</strong></p>{/if}
           <nav class="breadcrumb" aria-label="Breadcrumb">
             {#if detailBreadcrumb.length > 0}
               {#each detailBreadcrumb as group}

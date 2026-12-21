@@ -555,10 +555,10 @@
     {
       "framework": "ism",
       "version": "2026-12",
-      "date": "2026-12-01",
-      "path": "data/ism-provisional/2026-12/control-overlay.json",
-      "origin": "https://www.cyber.gov.au/ism/2026-12",
-      "sha256": "68e129f445097a2ebc52db2aff2ce50d27f77dbd161c212213161451796d10a6"
+      "date": "2026-12-18",
+      "path": "data/ism-oscal/2026-12/ISM_catalog.json",
+      "origin": "https://www.cyber.gov.au/ism/oscal/v2026.12.18/artifacts/ISM_catalog.json",
+      "sha256": "62bdefd9a80384d1989271aeba4695c8252bd817954b3b3e1c23839df0e27498"
     },
     {
       "framework": "nist-800-53",
