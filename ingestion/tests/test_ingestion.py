@@ -8,7 +8,9 @@ import tempfile
 import unittest
 from collections import Counter
 from pathlib import Path
+from unittest.mock import patch
 
+from rule1_ingest.annotations import load_cache
 from rule1_ingest.build import _insert_attack_assessments, build_database
 from rule1_ingest.parsers import (
     _changed,
@@ -534,12 +536,12 @@ class DatabaseTests(unittest.TestCase):
                     "'Orphan procedure example','[]')"
                 )
             self.assertEqual(connection.execute("SELECT COUNT(*) FROM term_history").fetchone()[0], 4_323)
-            self.assertEqual(connection.execute("SELECT COUNT(*) FROM annotations").fetchone()[0], 1_146)
+            self.assertEqual(connection.execute("SELECT COUNT(*) FROM annotations").fetchone()[0], 1_212)
             annotation = connection.execute(
                 "SELECT catalog_version, ai_view, ai_view_snarky FROM annotations "
                 "WHERE framework='ism' AND control_id='ism-0043'"
             ).fetchone()
-            self.assertEqual(annotation[0], "ISM-OSCAL-2026.09.4")
+            self.assertEqual(annotation[0], "2026-12")
             self.assertIn("incident response plan", annotation[1].lower())
             self.assertIn("plan sits on a shelf", annotation[2])
             self.assertEqual(connection.execute(
@@ -557,6 +559,32 @@ class DatabaseTests(unittest.TestCase):
             write_contract(ROOT, database, generated_contract)
             contract = json.loads(generated_contract.read_text(encoding="utf-8"))
             self.assertNotIn("sqlite_version", contract)
+
+    def test_versioned_annotations_require_intact_originals_and_reviewed_revisions(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            database = Path(directory) / "rule1.sqlite3"
+            build_database(ROOT, database, self.snapshots)
+            for field, value, message in (
+                ("ai_view_snarky", "Tampered.", "annotation changed: ism-1807"),
+                ("catalog_version", "2026-12", "annotation has the wrong edition: ism-1807"),
+            ):
+                with self.subTest(field=field):
+                    payload = load_cache(ROOT / "annotations/ism.json")
+                    original = next(row for row in payload["annotations"] if row["control_id"] == "ism-1807")
+                    original[field] = value
+                    with patch("rule1_ingest.validate.load_cache", return_value=payload):
+                        with self.assertRaisesRegex(ValueError, message):
+                            validate_database(ROOT, database, require_complete_annotations=True)
+            payload = load_cache(ROOT / "annotations/ism.json")
+            original = next(row for row in payload["annotations"] if row["control_id"] == "ism-0298")
+            payload["versioned_annotations"].append({
+                **original,
+                "catalog_version": "ISM-OSCAL-2026.09.4",
+                "ai_view": "Unauthorised replacement.",
+            })
+            with patch("rule1_ingest.validate.load_cache", return_value=payload):
+                with self.assertRaisesRegex(ValueError, "no reviewed protected control revision.*ism-0298"):
+                    validate_database(ROOT, database, require_complete_annotations=True)
 
 
 if __name__ == "__main__":

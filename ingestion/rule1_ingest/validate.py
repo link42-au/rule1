@@ -9,7 +9,14 @@ import sqlite3
 from pathlib import Path
 from typing import Any
 
-from .annotations import LEGACY_MANIFEST_SHA256
+from .annotations import (
+    LEGACY_MANIFEST_SHA256,
+    annotations_for_version,
+    cache_status,
+    latest_ism_version,
+    load_cache,
+    validate_legacy_preservation,
+)
 from .mitigation_mappings import load_assessments, load_inputs
 
 TABLES = (
@@ -157,16 +164,15 @@ def validate_database(
         annotation_path = root / "annotations/ism.json"
         annotation_manifest_path = root / "annotations/legacy-preservation.json"
         annotation_sha = _sha256(annotation_path)
-        annotation_manifest_sha = _sha256(annotation_manifest_path)
         assessments_path = root / "mappings/ism-attack-mitigation-assessments.json"
         attack_source = next(
             item for item in ledger if item["framework"] == "mitre-attack-enterprise"
         )
-        if annotation_manifest_sha != LEGACY_MANIFEST_SHA256:
-            raise ValueError("legacy annotation preservation manifest checksum mismatch")
+        cache_payload = load_cache(annotation_path)
+        validate_legacy_preservation(cache_payload, annotation_manifest_path)
         expected_metadata = {
             "annotation_cache_sha256": annotation_sha,
-            "annotation_legacy_manifest_sha256": annotation_manifest_sha,
+            "annotation_legacy_manifest_sha256": LEGACY_MANIFEST_SHA256,
             "annotation_model": "nvidia/nemotron-3-ultra-550b-a55b:free",
             "annotation_prompt_version": "legacy-rule1-v1",
             "attack_mitigation_assessments_sha256": _sha256(assessments_path),
@@ -177,30 +183,26 @@ def validate_database(
         }
         if metadata != expected_metadata:
             raise ValueError(f"unexpected build metadata: {metadata}")
-        cache_payload = json.loads(annotation_path.read_text(encoding="utf-8"))
-        preservation_payload = json.loads(annotation_manifest_path.read_text(encoding="utf-8"))
-        cache_by_id = {row["control_id"]: row for row in cache_payload["annotations"]}
-        for record in preservation_payload["rows"]:
-            if record["disposition"] != "preserve":
-                continue
-            cached = cache_by_id.get(record["control_id"])
-            if cached is None:
-                raise ValueError(f"preserved legacy annotation is missing: {record['control_id']}")
-            pair = json.dumps(
-                [cached["ai_view"], cached["ai_view_snarky"]],
-                ensure_ascii=False,
-                sort_keys=True,
-                separators=(",", ":"),
-            )
-            if hashlib.sha256(pair.encode()).hexdigest() != record["description_sha256"]:
-                raise ValueError(f"preserved legacy annotation changed: {record['control_id']}")
+        for row in cache_payload.get("versioned_annotations", []):
+            revision = (row["framework"], row["control_id"], row["catalog_version"])
+            eligible = connection.execute(
+                "SELECT 1 FROM control_history h JOIN catalog_versions v "
+                "ON v.framework=h.framework AND v.version=h.catalog_version "
+                "WHERE h.framework=? AND h.control_id=? AND h.catalog_version=? "
+                "AND h.control_class='ISM-control' AND h.change_type!='withdrawn' "
+                "AND v.provisional_label IS NULL",
+                revision,
+            ).fetchone()
+            if not eligible:
+                raise ValueError(f"versioned annotation has no reviewed protected control revision: {revision}")
+        effective = annotations_for_version(cache_payload, latest_ism_version(connection))
         expected_annotations = sorted((
             row["framework"], row["control_id"], row["catalog_version"], row.get("input_sha256"),
             row["prompt_version"], row["model"], row["ai_view"], row["ai_view_snarky"],
             json.dumps(row.get("links", []), ensure_ascii=False, sort_keys=True, separators=(",", ":")),
             json.dumps(row.get("impls", []), ensure_ascii=False, sort_keys=True, separators=(",", ":")),
             row["updated_at"],
-        ) for row in cache_payload["annotations"])
+        ) for row in effective.values())
         actual_annotations = connection.execute(
             "SELECT framework, control_id, catalog_version, input_sha256, prompt_version, model, "
             "ai_view, ai_view_snarky, links, impls, updated_at FROM annotations ORDER BY framework, control_id"
@@ -221,14 +223,7 @@ def validate_database(
         if orphan_annotations:
             raise ValueError(f"orphan annotation rows: {orphan_annotations}")
         if require_complete_annotations:
-            incomplete = connection.execute(
-                "WITH current_ism AS (SELECT version FROM catalog_versions WHERE framework='ism' AND provisional_label IS NULL ORDER BY ordinal DESC LIMIT 1) "
-                "SELECT COUNT(*) FROM control_history h LEFT JOIN annotations a "
-                "ON a.framework=h.framework AND a.control_id=h.control_id "
-                "WHERE h.framework='ism' AND h.catalog_version=(SELECT version FROM current_ism) "
-                "AND h.control_class='ISM-control' AND h.change_type!='withdrawn' "
-                "AND (a.control_id IS NULL OR a.catalog_version!=h.catalog_version OR a.input_sha256 IS NULL)"
-            ).fetchone()[0]
+            _, _, incomplete = cache_status(database, annotation_path)
             if incomplete:
                 raise ValueError(f"current ISM annotations are incomplete or stale: {incomplete}")
         actual_sources = connection.execute(

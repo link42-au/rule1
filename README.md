@@ -66,7 +66,7 @@ pnpm build:database
 pnpm validate:database
 ```
 
-The canonical generated-description cache is `annotations/ism.json`; `annotations/legacy-preservation.json` records the immutable recovered-baseline digests. Of the 1,073 imported legacy pairs, generation preserves 936 unchanged current pairs and 3 historical pairs byte-for-byte, refreshes 134 stale pairs, and adds 73 current controls that were absent from the baseline. Normal pull-request and release builds consume those committed bytes without network inference. Maintainers can manually run the separate **Generate ISM annotations** workflow after configuring the masked `OPENROUTER_API_KEY` repository secret; it checkpoints generation, verifies complete current coverage, and opens or updates a review pull request. Deployment requires complete, fresh descriptions for the latest official ISM. December 2026 still needs generated descriptions and review.
+The canonical generated-description cache is `annotations/ism.json`; `annotations/legacy-preservation.json` records the immutable recovered-baseline digests. The cache retains all 939 protected legacy pairs byte-for-byte. When a December control changes scope or meaning, a version-specific pair can supply the current explanation while the original remains subject to the same manifest check. Normal pull-request and release builds consume those committed bytes without network inference. Maintainers can manually run the separate **Generate ISM annotations** workflow after configuring the masked `OPENROUTER_API_KEY` repository secret; it checkpoints generation, verifies complete current coverage, and opens or updates a review pull request. Deployment requires complete, fresh descriptions for the latest official ISM.
 
 ## Sources and provenance
 

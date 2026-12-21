@@ -217,17 +217,24 @@ async function routeDatabaseFixture(page: Page, fixturePath: string): Promise<vo
 test("AI Summary switches between factual and Professional descriptions and remembers the preference", async ({
   page,
 }, testInfo) => {
-  const fixturePath = testInfo.outputPath("september-annotations.sqlite3");
+  const fixturePath = testInfo.outputPath("december-annotations.sqlite3");
   await copyFile("apps/web/static/data/rule1.sqlite3", fixturePath);
   const database = new DatabaseSync(fixturePath);
   database.exec(`PRAGMA foreign_keys = OFF;
-    DELETE FROM control_history WHERE framework <> 'ism' OR control_id <> 'ism-0009' OR catalog_version = '2026-12';
-    DELETE FROM catalog_versions WHERE framework = 'ism' AND version = '2026-12';
-    DELETE FROM control_groups WHERE framework <> 'ism' OR catalog_version <> 'ISM-OSCAL-2026.09.4';
+    DELETE FROM control_history WHERE framework <> 'ism' OR control_id <> 'ism-0009' OR catalog_version <> '2026-12';
+    DELETE FROM control_groups WHERE framework <> 'ism' OR catalog_version <> '2026-12';
     DELETE FROM term_history;
     DELETE FROM attack_procedures;
     VACUUM;`);
+  const annotation = database
+    .prepare(`SELECT ai_view, ai_view_snarky FROM annotations
+      WHERE framework = 'ism' AND control_id = 'ism-0009' AND catalog_version = '2026-12'`)
+    .get();
   database.close();
+  const expectedFactual = String(annotation?.ai_view ?? "");
+  const expectedProfessional = String(annotation?.ai_view_snarky ?? "");
+  expect(expectedFactual.trim()).not.toBe("");
+  expect(expectedProfessional.trim()).not.toBe("");
   await routeDatabaseFixture(page, fixturePath);
   await page.goto("/guide/");
   await page.evaluate(() => localStorage.removeItem("ai-flavour"));
@@ -238,11 +245,13 @@ test("AI Summary switches between factual and Professional descriptions and reme
   const summary = page.locator(".ai-summary-block");
   await expect(flavour).toBeVisible();
   await expect(flavour.getByRole("button", { name: "Factual" })).toHaveAttribute("aria-pressed", "true");
+  await expect(summary).toHaveText(expectedFactual);
   const factual = await summary.innerText();
   expect(factual.trim()).not.toBe("");
 
   await flavour.getByRole("button", { name: "Professional" }).click();
   await expect(flavour.getByRole("button", { name: "Professional" })).toHaveAttribute("aria-pressed", "true");
+  await expect(summary).toHaveText(expectedProfessional);
   const professional = await summary.innerText();
   expect(professional.trim()).not.toBe("");
   expect(professional).not.toBe(factual);

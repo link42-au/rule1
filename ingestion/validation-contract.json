@@ -110,7 +110,7 @@
   "page_size": 4096,
   "provisional_versions": {},
   "row_counts": {
-    "annotations": 1146,
+    "annotations": 1212,
     "attack_mitigation_techniques": 1448,
     "attack_mitigations": 44,
     "attack_procedure_entities": 1057,

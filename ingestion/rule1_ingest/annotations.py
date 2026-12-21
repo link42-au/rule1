@@ -23,6 +23,17 @@ OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
 LEGACY_SOURCE_SHA256 = "405659ce5d393df9a20530f8fa5de0e28f4e2ac47a802d2d36cb196f3d26f2c1"
 LEGACY_CORPUS_SHA256 = "19cd479576336c00da4c9db769d386e16795b0da3164b5e1ea6bfd7bb6c75d10"
 LEGACY_MANIFEST_SHA256 = "028b45261b4c4db599e6d6c9eae423e4864c4cb16aa9871a84c5378add8bd5b5"
+LEGACY_MANIFEST_PATH = Path(__file__).resolve().parents[2] / "annotations/legacy-preservation.json"
+
+# Reviewed exceptions to using protected legacy prose in the current catalogue.
+VERSIONED_LEGACY_REVISIONS = {
+    ("ism", control_id, "2026-12"): "ISM-OSCAL-2026.09.4"
+    for control_id in ("ism-0300", "ism-0988", "ism-1559", "ism-1606", "ism-1807", "ism-2031")
+}
+REVIEWED_ORIGINAL_EDITIONS = {
+    (framework, control_id): edition
+    for (framework, control_id, _), edition in VERSIONED_LEGACY_REVISIONS.items()
+}
 
 FACTUAL_SYSTEM = (
     "You are writing concise plain-English annotations for the Australian Government's "
@@ -146,12 +157,29 @@ def load_cache(path: Path) -> dict[str, Any]:
         raise ValueError("unsupported annotation cache format")
     if not isinstance(payload.get("annotations"), list):
         raise ValueError("annotation cache annotations must be a list")
-    seen: set[tuple[str, str]] = set()
-    for row in payload["annotations"]:
-        key = (str(row.get("framework", "")), str(row.get("control_id", "")))
-        if not all(key) or key in seen:
+    base = _index_rows(payload["annotations"], versioned=False)
+    overrides = _index_rows(payload.get("versioned_annotations", []), versioned=True)
+    for (framework, control_id, version), row in overrides.items():
+        original = base.get((framework, control_id))
+        digest = row.get("input_sha256")
+        if (original is None or original["catalog_version"] == version
+                or not isinstance(digest, str) or not re.fullmatch(r"[0-9a-f]{64}", digest)):
+            raise ValueError(f"invalid versioned annotation: {framework}/{control_id}/{version}")
+    return payload
+
+
+def _index_rows(rows: list, *, versioned: bool) -> dict[tuple[str, ...], dict[str, Any]]:
+    if not isinstance(rows, list):
+        raise ValueError("annotation rows must be a list")
+    indexed = {}
+    for row in rows:
+        if not isinstance(row, dict):
+            raise ValueError("annotation row must be an object")
+        fields = ("framework", "control_id", "catalog_version") if versioned else ("framework", "control_id")
+        key = tuple(row.get(field) for field in fields)
+        if not all(isinstance(part, str) and part for part in key) or key in indexed:
             raise ValueError(f"duplicate or invalid annotation cache key: {key}")
-        seen.add(key)
+        indexed[key] = row
         for field in ("ai_view", "ai_view_snarky"):
             if not isinstance(row.get(field), str) or not row[field].strip():
                 raise ValueError(f"{key} has an empty {field}")
@@ -160,7 +188,18 @@ def load_cache(path: Path) -> dict[str, Any]:
                 raise ValueError(f"{key} has an empty {field}")
         _json_list(row.get("links", []))
         _json_list(row.get("impls", []))
-    return payload
+    return indexed
+
+
+def annotations_for_version(payload: dict[str, Any], version: str) -> dict[tuple[str, str], dict[str, Any]]:
+    # The rolling cache keeps protected originals in the base list for manifest verification.
+    stored = {(row["framework"], row["control_id"]): row for row in payload["annotations"]}
+    stored.update(
+        ((row["framework"], row["control_id"]), row)
+        for row in payload.get("versioned_annotations", [])
+        if row["catalog_version"] == version
+    )
+    return stored
 
 
 def write_cache(path: Path, payload: dict[str, Any]) -> None:
@@ -174,6 +213,11 @@ def write_cache(path: Path, payload: dict[str, Any]) -> None:
         "legacy_source_sha256": LEGACY_SOURCE_SHA256,
         "annotations": annotations,
     }
+    if payload.get("versioned_annotations"):
+        stable["versioned_annotations"] = sorted(
+            payload["versioned_annotations"],
+            key=lambda row: (row["framework"], row["control_id"], row["catalog_version"]),
+        )
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_suffix(f"{path.suffix}.tmp")
     temporary.write_text(json.dumps(stable, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
@@ -183,6 +227,36 @@ def write_cache(path: Path, payload: dict[str, Any]) -> None:
 def description_sha256(row: dict[str, Any]) -> str:
     pair = [row["ai_view"], row["ai_view_snarky"]]
     return hashlib.sha256(canonical_json(pair).encode()).hexdigest()
+
+
+def validate_legacy_preservation(
+    payload: dict[str, Any], manifest: Path
+) -> set[tuple[str, str]]:
+    raw = manifest.read_bytes()
+    if hashlib.sha256(raw).hexdigest() != LEGACY_MANIFEST_SHA256:
+        raise ValueError("legacy annotation preservation manifest checksum mismatch")
+    base = {(row["framework"], row["control_id"]): row for row in payload["annotations"]}
+    protected = set()
+    for record in json.loads(raw)["rows"]:
+        if record["disposition"] != "preserve":
+            continue
+        control_id = record["control_id"]
+        key = ("ism", control_id)
+        protected.add(key)
+        original = base.get(key)
+        if original is None:
+            raise ValueError(f"preserved legacy annotation is missing: {control_id}")
+        if description_sha256(original) != record["description_sha256"]:
+            raise ValueError(f"preserved legacy annotation changed: {control_id}")
+    for key, edition in REVIEWED_ORIGINAL_EDITIONS.items():
+        if key not in protected or base[key]["catalog_version"] != edition:
+            raise ValueError(f"preserved legacy annotation has the wrong edition: {key[1]}")
+    for row in payload.get("versioned_annotations", []):
+        key = (row["framework"], row["control_id"])
+        revision = (*key, row["catalog_version"])
+        if key not in protected or revision not in VERSIONED_LEGACY_REVISIONS:
+            raise ValueError(f"versioned annotation has no reviewed protected control revision: {revision}")
+    return protected
 
 
 def write_legacy_manifest(database: Path, cache: Path, manifest: Path) -> int:
@@ -285,18 +359,23 @@ def input_sha256(item: dict[str, Any]) -> str:
     return hashlib.sha256(canonical_json(material).encode()).hexdigest()
 
 
+def latest_ism_version(connection: sqlite3.Connection) -> str:
+    latest = connection.execute(
+        "SELECT version FROM catalog_versions WHERE framework='ism' AND provisional_label IS NULL "
+        "ORDER BY ordinal DESC LIMIT 1"
+    ).fetchone()
+    if latest is None:
+        raise ValueError("current ISM catalogue is missing")
+    return latest[0]
+
+
 def load_current_controls(database: Path) -> list[dict[str, Any]]:
     with sqlite3.connect(f"file:{database.resolve()}?mode=ro", uri=True) as connection:
         connection.row_factory = sqlite3.Row
-        latest = connection.execute(
-            "SELECT version FROM catalog_versions WHERE framework='ism' AND provisional_label IS NULL ORDER BY ordinal DESC LIMIT 1"
-        ).fetchone()
-        if latest is None:
-            raise ValueError("current ISM catalogue is missing")
         rows = connection.execute(
             "SELECT * FROM control_history WHERE framework='ism' AND catalog_version=? "
             "AND control_class='ISM-control' AND change_type!='withdrawn' ORDER BY ordinal",
-            (latest["version"],),
+            (latest_ism_version(connection),),
         ).fetchall()
         controls = []
         for row in rows:
@@ -468,7 +547,8 @@ def generate_batch(items: list[dict[str, Any]], api_key: str, *, attempts: int =
 def prepare_generation(
     controls: list[dict[str, Any]], payload: dict[str, Any]
 ) -> tuple[dict[tuple[str, str], dict[str, Any]], list[dict[str, Any]], int]:
-    stored = {(row["framework"], row["control_id"]): row for row in payload["annotations"]}
+    version = controls[0]["catalog_version"] if controls else ""
+    stored = annotations_for_version(payload, version)
     stale: list[dict[str, Any]] = []
     adopted = 0
     for item in controls:
@@ -477,7 +557,9 @@ def prepare_generation(
         digest = input_sha256(item)
         if row and row.get("catalog_version") == item["catalog_version"] and row.get("input_sha256") == digest:
             continue
-        if row and item["current_change_type"] == "unchanged" and "review_guidance" not in item:
+        if (row and row["catalog_version"] != REVIEWED_ORIGINAL_EDITIONS.get(key)
+                and row["catalog_version"] != version
+                and item["current_change_type"] == "unchanged" and "review_guidance" not in item):
             row["catalog_version"] = item["catalog_version"]
             row["input_sha256"] = digest
             adopted += 1
@@ -488,7 +570,8 @@ def prepare_generation(
 
 def cache_status(database: Path, cache: Path) -> tuple[int, int, int]:
     controls = load_current_controls(database)
-    stored = {(row["framework"], row["control_id"]): row for row in load_cache(cache)["annotations"]}
+    version = controls[0]["catalog_version"] if controls else ""
+    stored = annotations_for_version(load_cache(cache), version)
     fresh = 0
     for item in controls:
         row = stored.get(("ism", item["control_id"]))
@@ -504,12 +587,31 @@ def generate(database: Path, cache: Path, api_key: str, batch_size: int) -> tupl
         raise ValueError("batch size must be between 1 and 25")
     controls = load_current_controls(database)
     payload = load_cache(cache)
+    protected = validate_legacy_preservation(payload, LEGACY_MANIFEST_PATH)
     stored, stale, adopted = prepare_generation(controls, payload)
+    for item in stale:
+        key = ("ism", item["control_id"])
+        revision = (*key, item["catalog_version"])
+        if key in protected and revision not in VERSIONED_LEGACY_REVISIONS:
+            raise ValueError(f"annotation has no reviewed protected control revision: {revision}")
+    versioned = {
+        (row["framework"], row["control_id"], row["catalog_version"]): row
+        for row in payload.get("versioned_annotations", [])
+    }
+    originals = {
+        (row["framework"], row["control_id"]): row for row in payload["annotations"]
+        if (row["framework"], row["control_id"]) in REVIEWED_ORIGINAL_EDITIONS
+    }
+
+    def checkpoint() -> None:
+        payload["annotations"] = [originals.get(key, row) for key, row in stored.items()]
+        payload["versioned_annotations"] = list(versioned.values())
+        write_cache(cache, payload)
+
     if len(stale) > 1_250:
         raise ValueError("unexpectedly large annotation generation scope")
     if adopted:
-        payload["annotations"] = list(stored.values())
-        write_cache(cache, payload)
+        checkpoint()
         print(f"adopted {adopted} unchanged legacy annotation pairs", flush=True)
     generated = 0
     for offset in range(0, len(stale), batch_size):
@@ -533,8 +635,10 @@ def generate(database: Path, cache: Path, api_key: str, batch_size: int) -> tupl
                 "impls": previous.get("impls", []),
                 "updated_at": timestamp,
             }
-        payload["annotations"] = list(stored.values())
-        write_cache(cache, payload)
+            key = ("ism", result["control_id"])
+            if key in originals:
+                versioned[(*key, item["catalog_version"])] = stored[key]
+        checkpoint()
         generated += len(batch)
         print(f"checkpointed {generated}/{len(stale)} annotation pairs", flush=True)
     return generated, len(stale)

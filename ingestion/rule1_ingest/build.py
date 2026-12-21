@@ -14,6 +14,7 @@ from .parsers import Snapshot, build_all_histories
 from .annotations import MODEL as ANNOTATION_MODEL
 from .annotations import PROMPT_VERSION as ANNOTATION_PROMPT_VERSION
 from .annotations import load_cache as load_annotation_cache
+from .annotations import annotations_for_version, latest_ism_version
 from .attack import ISM_VERSION, parse_attack_bundle
 from .mitigation_mappings import load_assessments, load_inputs
 
@@ -264,7 +265,7 @@ def build_database(root: Path, output: Path, snapshots: list[Snapshot] | None = 
         _insert_attack_assessments(
             connection, mapping_payload, ISM_VERSION, attack_catalog["version"]
         )
-        for annotation in annotation_payload["annotations"]:
+        for annotation in annotations_for_version(annotation_payload, latest_ism_version(connection)).values():
             connection.execute(
                 "INSERT INTO annotations VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                 (
