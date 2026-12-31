@@ -98,7 +98,7 @@ The canonical macOS local build SHA-256 is:
 f4a8bf08ad91fd2e81b5ca922714187454ea04f7fa6c8e2e268950d2359b4eaa  build/rule1.sqlite3
 ```
 
-The current catalogue heads are `CE-3.3`, `ISM-OSCAL-2026.09.4`, `NZISM-3.9`, `NIST-CSF-2.0`, and `800-53-Rev-5.2.0`. Database integrity reports `ok`.
+The 4 September 2026 verification checkpoint included `CE-3.3`, `ISM-OSCAL-2026.09.4`, `NZISM-3.9`, `NIST-CSF-2.0`, and `800-53-Rev-5.2.0`. Database integrity reported `ok`. The current source archive includes NZISM 4.0 and the official December 2026 ISM. See [the source archive](sources.md).
 
 ### Historical live-release verification
 

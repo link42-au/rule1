@@ -104,7 +104,8 @@
       "NZISM-3.6",
       "NZISM-3.7",
       "NZISM-3.8",
-      "NZISM-3.9"
+      "NZISM-3.9",
+      "NZISM-4.0"
     ]
   },
   "page_size": 4096,
@@ -118,18 +119,18 @@
     "attack_releases": 1,
     "attack_source_files": 1,
     "attack_techniques": 697,
-    "catalog_versions": 82,
+    "catalog_versions": 83,
     "control_attack_assessments": 1143,
     "control_attack_mitigation_mappings": 599,
-    "control_groups": 13083,
-    "control_history": 71203,
+    "control_groups": 13364,
+    "control_history": 72855,
     "e8_mappings": 4213,
     "frameworks": 6,
-    "source_files": 84,
+    "source_files": 85,
     "term_history": 4323
   },
   "schema_sha256": "6eaa02745f3a7b04b7886b910b00b58cc190b06733afbf3273097289f7b8bea7",
-  "source_ledger_sha256": "d651b8cba492f8154eed796705de0faaf026ad37cf1aca4033eb7b050216dded",
+  "source_ledger_sha256": "a25100cf883ead17f8db6ba8ebf59b7bf4f9c288462bfd1758980b628f1033e4",
   "tables": [
     "annotations",
     "attack_mitigation_techniques",
@@ -572,6 +573,11 @@
       "NZISM-3.9": {
         "control_groups": 265,
         "control_history": 1436,
+        "term_history": 0
+      },
+      "NZISM-4.0": {
+        "control_groups": 281,
+        "control_history": 1652,
         "term_history": 0
       }
     }

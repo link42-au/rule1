@@ -18,6 +18,7 @@ from rule1_ingest.parsers import (
     _ism_guideline_title,
     _parse_ce,
     _parse_ism_oscal,
+    _parse_nzism,
     build_all_histories,
 )
 from rule1_ingest.validate import validate_database, write_contract
@@ -56,10 +57,50 @@ class ParserTests(unittest.TestCase):
                          {"new": 7, "unchanged": 253})
         self.assertEqual(december["terms"]["credible-attack-path"]["change_type"], "new")
 
+    def test_nzism_ordered_history_and_cid_continuity(self) -> None:
+        history = self.by_framework["nzism"]
+        self.assertEqual(
+            [snapshot["catalog_version"] for snapshot in history],
+            ["NZISM-3.2", "NZISM-3.3", "NZISM-3.4", "NZISM-3.5",
+             "NZISM-3.6", "NZISM-3.7", "NZISM-3.8", "NZISM-3.9", "NZISM-4.0"],
+        )
+        previous, current = (snapshot["controls"] for snapshot in history[-2:])
+        previous_live = {key for key, row in previous.items() if row["change_type"] != "withdrawn"}
+        current_live = {key for key, row in current.items() if row["change_type"] != "withdrawn"}
+        self.assertEqual(len(current_live), 1617)
+        self.assertEqual(len(previous_live & current_live), 1387)
+        self.assertEqual(len(current_live - previous_live), 230)
+        self.assertEqual(len(previous_live - current_live), 35)
+        self.assertNotIn("nzism-10", current)
+        self.assertTrue(all(current[key]["statement"] for key in current_live))
+        self.assertFalse(any(group["id"].startswith("24-supporting-information")
+                             for group in history[-1]["groups"]))
+        self.assertEqual({key for key, row in current.items() if row["change_type"] == "new"},
+                         current_live - previous_live)
+        self.assertEqual({key for key, row in current.items() if row["change_type"] == "withdrawn"},
+                         previous_live - current_live)
+        for key, row in current.items():
+            self.assertEqual(key, f"nzism-{row['metadata']['cid']}")
+            self.assertEqual(row["display_id"], key.upper())
+        self.assertTrue(all(current[key]["change_type"] in {"modified", "unchanged"}
+                            for key in previous_live & current_live))
+
+    def test_nzism_rejects_unexpected_empty_controls(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "NZISM-ISM Document-V.-4-December-2026.csv"
+            path.write_text(
+                "Chapter,Section,Sub-Section,Paragraph,CID,ControlText\n"
+                "24. Supporting Information,24.1. Glossary of Abbreviations,"
+                "Glossary of Abbreviations,24.1.2.,10,<p> </p>\n",
+                encoding="utf-8",
+            )
+            with self.assertRaisesRegex(ValueError, "empty NZISM control"):
+                _parse_nzism(path)
+
     def test_all_retained_versions_have_stable_unique_controls(self) -> None:
-        expected = {"asd-essentials-enterprise-it": 1, "cyber-essentials": 3, "ism": 64, "nist-800-53": 4, "nist-csf": 2, "nzism": 8}
+        expected = {"asd-essentials-enterprise-it": 1, "cyber-essentials": 3, "ism": 64, "nist-800-53": 4, "nist-csf": 2, "nzism": 9}
         self.assertEqual({key: len(value) for key, value in self.by_framework.items()}, expected)
-        self.assertEqual(len(self.snapshots), 82)
+        self.assertEqual(len(self.snapshots), 83)
         for snapshot in self.snapshots:
             controls = snapshot["controls"]
             self.assertTrue(controls, snapshot["catalog_version"])
@@ -417,8 +458,8 @@ class DatabaseTests(unittest.TestCase):
                 dict(connection.execute("SELECT key, value FROM build_metadata"))["sqlite_version"],
                 sqlite3.sqlite_version,
             )
-            self.assertEqual(connection.execute("SELECT COUNT(*) FROM catalog_versions").fetchone()[0], 82)
-            self.assertEqual(connection.execute("SELECT COUNT(*) FROM source_files").fetchone()[0], 84)
+            self.assertEqual(connection.execute("SELECT COUNT(*) FROM catalog_versions").fetchone()[0], 83)
+            self.assertEqual(connection.execute("SELECT COUNT(*) FROM source_files").fetchone()[0], 85)
             self.assertEqual(connection.execute("SELECT COUNT(*) FROM attack_source_files").fetchone()[0], 1)
             self.assertEqual(connection.execute("SELECT COUNT(*) FROM attack_techniques").fetchone()[0], 697)
             self.assertEqual(
