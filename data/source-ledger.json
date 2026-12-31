@@ -666,6 +666,14 @@
     },
     {
       "framework": "nzism",
+      "version": "NZISM-4.0",
+      "date": "2026-12-01",
+      "path": "data/nzism/NZISM-ISM Document-V.-4-December-2026.csv",
+      "origin": "https://raw.githubusercontent.com/jlaundry/nzism/434f36009b7593bdac9adb10e8ca5e3ce8c30e30/nzism-data/NZISM-ISM%20Document-V.-4-December-2026.csv",
+      "sha256": "5f5e9c3a0de1d966be080533b4d68267037dea8f2eb1bd1bd4674a4d587f00d7"
+    },
+    {
+      "framework": "nzism",
       "version": "NZISM-3.7",
       "date": "2024-02-01",
       "path": "data/nzism/NZISM-V.-3.7-February-2024.csv",

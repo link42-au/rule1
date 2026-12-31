@@ -254,6 +254,23 @@ def _parse_nzism(path: Path) -> Snapshot:
             except ValueError:
                 continue
             chapter, section, subsection = (_text(row.get(k)) for k in ("Chapter", "Section", "Sub-Section"))
+            paragraph = _text(row.get("Paragraph"))
+            statement = _text(re.sub(r"<[^>]+>", " ", str(row.get("ControlText") or "")))
+            if not statement:
+                # The 4.0 XML glossary paragraph has no CID; the CSV contains a spurious CID 10.
+                if (
+                    path.name == "NZISM-ISM Document-V.-4-December-2026.csv"
+                    and cid == 10
+                    and paragraph == "24.1.1."
+                    and chapter == "24. Supporting Information"
+                    and section == "24.1. Glossary of Abbreviations"
+                    and subsection == "Glossary of Abbreviations"
+                    and not row.get("ControlText")
+                    and not row.get("Compliance")
+                    and not row.get("Classifications")
+                ):
+                    continue
+                raise ValueError(f"empty NZISM control in {path}: CID {cid}, paragraph {paragraph}")
             parent: str | None = None
             group_parts: list[str] = []
             for title in (chapter, section, subsection):
@@ -268,10 +285,9 @@ def _parse_nzism(path: Path) -> Snapshot:
                 raise ValueError(f"duplicate NZISM control id in {path}: {control_id}")
             compliance = _text(row.get("Compliance") or row.get("Compliances"))
             classification = _text(row.get("Classifications"))
-            paragraph = _text(row.get("Paragraph"))
             controls[control_id] = {
                 "id": control_id, "display_id": f"NZISM-{cid}", "label": paragraph or None,
-                "title": None, "statement": _text(re.sub(r"<[^>]+>", " ", str(row.get("ControlText") or ""))),
+                "title": None, "statement": statement,
                 "section_id": parent or "", "section_title": subsection or section or chapter,
                 "control_class": "control", "source": "csv", "compliance": compliance or None,
                 "metadata": {"cid": cid, "paragraph_ref": paragraph or None, "classification": classification or None,
