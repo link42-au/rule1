@@ -100,7 +100,7 @@ a date by which to review the decision."
 "1. About information security","1.2. Applicability, Authority and Compliance",Context,Authority,1.2.9.,,,,
 "1. About information security","1.2. Applicability, Authority and Compliance",Context,"Compliance by smaller agencies",1.2.10.,,,,
 "1. About information security","1.2. Applicability, Authority and Compliance",Context,"Compliance by smaller agencies",1.2.11.,,,,
-"1. About information security","1.2. Applicability, Authority and Compliance",Context,"Compliance by smaller agencies",1.2.10.,,,,
+"1. About information security","1.2. Applicability, Authority and Compliance",Context,"Compliance by smaller agencies",1.2.12.,,,,
 "1. About information security","1.2. Applicability, Authority and Compliance",Context,"Legislation and other government policy",1.2.13.,,,,
 "1. About information security","1.2. Applicability, Authority and Compliance",Context,"Legislation and other government policy",1.2.14.,,,,
 "1. About information security","1.2. Applicability, Authority and Compliance","Rationale & Controls",Compliance,1.2.15.R.01.,,,,
@@ -586,7 +586,7 @@ supplier assurance activities are conducted on a risk basis. "
 "3. Roles and Responsibilities","3.4. Chief Information Security Officer (CISO)","Rationale & Controls","Providing security knowledge",3.4.31.R.01.,,,,
 "3. Roles and Responsibilities","3.4. Chief Information Security Officer (CISO)","Rationale & Controls","Providing security knowledge",3.4.31.C.01.,"All Classifications",Should,354,"The CISO SHOULD provide authoritative security advice and have familiarity with a range of national and international standards and good practice."
 "3. Roles and Responsibilities","3.4. Chief Information Security Officer (CISO)","Rationale & Controls","Training and Awareness",3.4.32.R.01.,,,,
-"3. Roles and Responsibilities","3.4. Chief Information Security Officer (CISO)","Rationale & Controls","Training and Awareness",3.4.32.C.01.,"All Classifications",Should,7636,"The CISO SHOULD oversee the development and operation of information security awareness and training programmes, this includes:
+"3. Roles and Responsibilities","3.4. Chief Information Security Officer (CISO)","Rationale & Controls","Training and Awareness",3.4.32.C.01.,"All Classifications",Should,351,"The CISO SHOULD oversee the development and operation of information security awareness and training programmes, this includes:
 
 ensuring content remains current with emerging threats and industry developments
 monitoring participation and effectiveness
@@ -1122,9 +1122,9 @@ Current Third-Party Assurance Information."
 "4. System Assurance","4.3. Conducting Certifications",Context,"Certification Assurance Levels",4.3.5.,,,,
 "4. System Assurance","4.3. Conducting Certifications",Context,"Certification Assurance Levels",4.3.6.,,,,
 "4. System Assurance","4.3. Conducting Certifications",Context,"Certification outcome",4.3.7.,,,,
-"4. System Assurance","4.3. Conducting Certifications",Context,"Certification authorities",4.3.10.,,,,
 "4. System Assurance","4.3. Conducting Certifications",Context,"Certification authorities",4.3.8.,,,,
 "4. System Assurance","4.3. Conducting Certifications",Context,"Certification authorities",4.3.9.,,,,
+"4. System Assurance","4.3. Conducting Certifications",Context,"Certification authorities",4.3.10.,,,,
 "4. System Assurance","4.3. Conducting Certifications",References,,4.3.11.,,,,
 "4. System Assurance","4.3. Conducting Certifications","PSR References",,4.3.12.,,,,
 "4. System Assurance","4.3. Conducting Certifications","Rationale & Controls","Certification Framework",4.3.13.R.01.,,,,
@@ -2589,7 +2589,7 @@ install cabling and equipment in accordance with this document plus any specific
 "10. Infrastructure","10.8. Network Design, Architecture and IP Address Management","Network Design","Connector Types and Cable Colours",10.8.30.,,,,
 "10. Infrastructure","10.8. Network Design, Architecture and IP Address Management","Network Design","Central Information Repository",10.8.31.,,,,
 "10. Infrastructure","10.8. Network Design, Architecture and IP Address Management","Network Design","Central Information Repository",10.8.32.,,,,
-"10. Infrastructure","10.8. Network Design, Architecture and IP Address Management","Network Design",,10.8.12,,,,
+"10. Infrastructure","10.8. Network Design, Architecture and IP Address Management","Network Design",,10.8.12.,,,,
 "10. Infrastructure","10.8. Network Design, Architecture and IP Address Management",References,,10.8.33.,,,,
 "10. Infrastructure","10.8. Network Design, Architecture and IP Address Management","Rationale & Controls","Risk Assessment",10.8.34.R.01.,,,,
 "10. Infrastructure","10.8. Network Design, Architecture and IP Address Management","Rationale & Controls","Risk Assessment",10.8.34.C.01.,"All Classifications",Must,5815,"Agencies MUST conduct and document a risk assessment before creating an architecture, and designing an agency network."
@@ -2810,8 +2810,8 @@ users are aware of the area, surroundings, potential for overhearing and potenti
 "11. Communications Systems and Devices","11.6. Radio Frequency Identification Devices ","Threats and Vulnerabilities","Attack Vectors",11.6.21.,,,,
 "11. Communications Systems and Devices","11.6. Radio Frequency Identification Devices ","Threats and Vulnerabilities","Attack Vectors",11.6.22.,,,,
 "11. Communications Systems and Devices","11.6. Radio Frequency Identification Devices ","Threats and Vulnerabilities","Attack Vectors",11.6.23.,,,,
-"11. Communications Systems and Devices","11.6. Radio Frequency Identification Devices ","Threats and Vulnerabilities",,11.6.18,,,,
-"11. Communications Systems and Devices","11.6. Radio Frequency Identification Devices ","Threats and Vulnerabilities",,11.6.19,,,,
+"11. Communications Systems and Devices","11.6. Radio Frequency Identification Devices ","Threats and Vulnerabilities",,11.6.18.,,,,
+"11. Communications Systems and Devices","11.6. Radio Frequency Identification Devices ","Threats and Vulnerabilities",,11.6.19.,,,,
 "11. Communications Systems and Devices","11.6. Radio Frequency Identification Devices ","Good Practices and Countermeasures",Authentication,11.6.25.,,,,
 "11. Communications Systems and Devices","11.6. Radio Frequency Identification Devices ","Good Practices and Countermeasures",Authentication,11.6.26.,,,,
 "11. Communications Systems and Devices","11.6. Radio Frequency Identification Devices ","Good Practices and Countermeasures",Authentication,11.6.27.,,,,
@@ -2823,7 +2823,7 @@ users are aware of the area, surroundings, potential for overhearing and potenti
 "11. Communications Systems and Devices","11.6. Radio Frequency Identification Devices ","Good Practices and Countermeasures",Cover-Coding,11.6.33.,,,,
 "11. Communications Systems and Devices","11.6. Radio Frequency Identification Devices ","Good Practices and Countermeasures",Cover-Coding,11.6.34.,,,,
 "11. Communications Systems and Devices","11.6. Radio Frequency Identification Devices ","Good Practices and Countermeasures","Rolling Code",11.6.35.,,,,
-"11. Communications Systems and Devices","11.6. Radio Frequency Identification Devices ","Good Practices and Countermeasures",,11.6.24,,,,
+"11. Communications Systems and Devices","11.6. Radio Frequency Identification Devices ","Good Practices and Countermeasures",,11.6.24.,,,,
 "11. Communications Systems and Devices","11.6. Radio Frequency Identification Devices ","Other Defensive Measures",Shielding,11.6.37.,,,,
 "11. Communications Systems and Devices","11.6. Radio Frequency Identification Devices ","Other Defensive Measures",Shielding,11.6.38.,,,,
 "11. Communications Systems and Devices","11.6. Radio Frequency Identification Devices ","Other Defensive Measures",Shielding,11.6.39.,,,,
@@ -2838,11 +2838,11 @@ users are aware of the area, surroundings, potential for overhearing and potenti
 "11. Communications Systems and Devices","11.6. Radio Frequency Identification Devices ","Other Defensive Measures","Tamper Resistance",11.6.48.,,,,
 "11. Communications Systems and Devices","11.6. Radio Frequency Identification Devices ","Other Defensive Measures","Tamper Resistance",11.6.49.,,,,
 "11. Communications Systems and Devices","11.6. Radio Frequency Identification Devices ","Other Defensive Measures","Temporary Deactivation",11.6.50.,,,,
-"11. Communications Systems and Devices","11.6. Radio Frequency Identification Devices ","Other Defensive Measures",,11.6.36,,,,
+"11. Communications Systems and Devices","11.6. Radio Frequency Identification Devices ","Other Defensive Measures",,11.6.36.,,,,
 "11. Communications Systems and Devices","11.6. Radio Frequency Identification Devices ","RFID Risks and Controls Summary",,11.6.51.,,,,
 "11. Communications Systems and Devices","11.6. Radio Frequency Identification Devices ","Relevant Legislation","RF Jammers",11.6.53.,,,,
 "11. Communications Systems and Devices","11.6. Radio Frequency Identification Devices ","Relevant Legislation","Secure Spaces",11.6.54.,,,,
-"11. Communications Systems and Devices","11.6. Radio Frequency Identification Devices ","Relevant Legislation",,11.6.52,,,,
+"11. Communications Systems and Devices","11.6. Radio Frequency Identification Devices ","Relevant Legislation",,11.6.52.,,,,
 "11. Communications Systems and Devices","11.6. Radio Frequency Identification Devices ","PSR references",,11.6.55.,,,,
 "11. Communications Systems and Devices","11.6. Radio Frequency Identification Devices ","References - Guidance",,11.6.56.,,,,
 "11. Communications Systems and Devices","11.6. Radio Frequency Identification Devices ","References - Standards",,11.6.57.,,,,
@@ -3026,73 +3026,73 @@ each gateway can identify and filter the classified information in accordance wi
 "12. Product Security","12.1. Product Selection and Acquisition",Assurance,"Protection Profiles",12.1.24.,,,,
 "12. Product Security","12.1. Product Selection and Acquisition",Assurance,"Protection Profiles",12.1.25.,,,,
 "12. Product Security","12.1. Product Selection and Acquisition",Assurance,,12.1.8.,,,,
-"12. Product Security","12.1. Product Selection and Acquisition",References,,12.1.28.,,,,
-"12. Product Security","12.1. Product Selection and Acquisition","PSR references",,12.1.29.,,,,
-"12. Product Security","12.1. Product Selection and Acquisition","Rationale & Controls","Evaluated product selection preference order",12.1.30.R.01.,,,,
-"12. Product Security","12.1. Product Selection and Acquisition","Rationale & Controls","Evaluated product selection preference order",12.1.30.R.02.,,,,
-"12. Product Security","12.1. Product Selection and Acquisition","Rationale & Controls","Evaluated product selection preference order",12.1.30.R.03.,,,,
-"12. Product Security","12.1. Product Selection and Acquisition","Rationale & Controls","Evaluated product selection preference order",12.1.30.R.04.,,,,
-"12. Product Security","12.1. Product Selection and Acquisition","Rationale & Controls","Evaluated product selection preference order",12.1.30.R.05.,,,,
+"12. Product Security","12.1. Product Selection and Acquisition",References,,12.1.26.,,,,
+"12. Product Security","12.1. Product Selection and Acquisition","PSR references",,12.1.27.,,,,
+"12. Product Security","12.1. Product Selection and Acquisition","Rationale & Controls","Evaluated product selection preference order",12.1.28.R.01.,,,,
+"12. Product Security","12.1. Product Selection and Acquisition","Rationale & Controls","Evaluated product selection preference order",12.1.28.R.02.,,,,
+"12. Product Security","12.1. Product Selection and Acquisition","Rationale & Controls","Evaluated product selection preference order",12.1.28.R.03.,,,,
+"12. Product Security","12.1. Product Selection and Acquisition","Rationale & Controls","Evaluated product selection preference order",12.1.28.R.04.,,,,
+"12. Product Security","12.1. Product Selection and Acquisition","Rationale & Controls","Evaluated product selection preference order",12.1.28.R.05.,,,,
 "12. Product Security","12.1. Product Selection and Acquisition","Rationale & Controls","Evaluated product selection preference order",12.1.28.C.01.,"Confidential, Top Secret, Secret",Must,3284,"Agencies MUST select products in the following order of preference: 
 
 1. A product that provides the required level of assurance over the security functional requirements it is commissioned to provide that has been evaluated through one or more of: 
 
-a protection profile (PP) evaluation; 
-AISEP evaluation; or another recognised under the Common Criteria Recognition Arrangement (CCRA); 
-ASD run High Assurance Evaluation  
-NCSC UK run Cyber Assured Products (CAPs) 
+a protection profile (PP) evaluation;
+AISEP evaluation; or another recognised under the Common Criteria Recognition Arrangement (CCRA);
+ASD run High Assurance Evaluation 
+NCSC UK run Cyber Assured Products (CAPs)
 NCSC UK run Principles Based Assessment (PBA)  
 NSA run Lab Based Security Assessment (LBSA) 
 
 2. Products in one of the above evaluation schemes where there is a plan to remediate any issues found during testing. "
-"12. Product Security","12.1. Product Selection and Acquisition","Rationale & Controls","Evaluated product selection preference order",12.1.30.C.02.,"Top Secret, Secret, Confidential",Must,3286,"When choosing a product, agencies MUST document the justification for any decision to choose a product that is still in evaluation and accept any security risk introduced by the use of such a product."
+"12. Product Security","12.1. Product Selection and Acquisition","Rationale & Controls","Evaluated product selection preference order",12.1.28.C.02.,"Top Secret, Secret, Confidential",Must,3286,"When choosing a product, agencies MUST document the justification for any decision to choose a product that is still in evaluation and accept any security risk introduced by the use of such a product."
 "12. Product Security","12.1. Product Selection and Acquisition","Rationale & Controls","Evaluated product selection preference order",12.1.28.C.03.,"All Classifications",Should,3287,"Agencies SHOULD select products in the following order of preference: 
 
 1. A product that provides the required level of assurance over the security functional requirements it is commissioned to provide that has been evaluated through one or more of: 
 
-A protection profile (PP) evaluation; 
-AISEP evaluation; or another recognised under the Common Criteria Recognition Arrangement (CCRA); 
-ASD run High Assurance Evaluation  
-NCSC UK run Cyber Assured Products (CAPs) 
+A protection profile (PP) evaluation;
+AISEP evaluation; or another recognised under the Common Criteria Recognition Arrangement (CCRA);
+ASD run High Assurance Evaluation 
+NCSC UK run Cyber Assured Products (CAPs)
 NCSC UK run Principles Based Assessment (PBA)  
 NSA run Lab Based Security Assessment (LBSA) 
 
 2. Products in one of the above evaluation schemes where there is a plan to remediate any issues found during testing. "
-"12. Product Security","12.1. Product Selection and Acquisition","Rationale & Controls","Evaluated product selection",12.1.31.R.01.,,,,
-"12. Product Security","12.1. Product Selection and Acquisition","Rationale & Controls","Evaluated product selection",12.1.31.R.02.,,,,
-"12. Product Security","12.1. Product Selection and Acquisition","Rationale & Controls","Evaluated product selection",12.1.31.C.01.,"All Classifications",Should,3294,"Agencies SHOULD select products that have their desired security functionality within the scope of the product’s evaluation and are applicable to the agency’s intended environment."
-"12. Product Security","12.1. Product Selection and Acquisition","Rationale & Controls","Product specific requirements",12.1.32.R.01.,,,,
-"12. Product Security","12.1. Product Selection and Acquisition","Rationale & Controls","Product specific requirements",12.1.32.C.01.,"All Classifications",Must,3299,"Agencies MUST check consumer guides for products, where available, to determine any product specific requirements."
-"12. Product Security","12.1. Product Selection and Acquisition","Rationale & Controls","Product specific requirements",12.1.32.C.02.,"All Classifications",Must,3304,"Where product specific requirements exist in a consumer guide, agencies MUST comply with the requirements outlined in the consumer guide."
-"12. Product Security","12.1. Product Selection and Acquisition","Rationale & Controls","Product specific requirements",12.1.32.C.03.,"All Classifications",Must,3306,"Agencies selecting high assurance products and HACE MUST contact the GCSB and comply with any product specific requirements, before any purchase is made."
-"12. Product Security","12.1. Product Selection and Acquisition","Rationale & Controls","Sourcing non-evaluated software",12.1.33.R.01.,,,,
-"12. Product Security","12.1. Product Selection and Acquisition","Rationale & Controls","Sourcing non-evaluated software",12.1.33.C.01.,"All Classifications",Should,3310,"Agencies SHOULD:
+"12. Product Security","12.1. Product Selection and Acquisition","Rationale & Controls","Evaluated product selection",12.1.29.R.01.,,,,
+"12. Product Security","12.1. Product Selection and Acquisition","Rationale & Controls","Evaluated product selection",12.1.29.R.02.,,,,
+"12. Product Security","12.1. Product Selection and Acquisition","Rationale & Controls","Evaluated product selection",12.1.29.C.01.,"All Classifications",Should,3294,"Agencies SHOULD select products that have their desired security functionality within the scope of the product’s evaluation and are applicable to the agency’s intended environment."
+"12. Product Security","12.1. Product Selection and Acquisition","Rationale & Controls","Product specific requirements",12.1.30.R.01.,,,,
+"12. Product Security","12.1. Product Selection and Acquisition","Rationale & Controls","Product specific requirements",12.1.30.C.01.,"All Classifications",Must,3299,"Agencies MUST check consumer guides for products, where available, to determine any product specific requirements."
+"12. Product Security","12.1. Product Selection and Acquisition","Rationale & Controls","Product specific requirements",12.1.30.C.02.,"All Classifications",Must,3304,"Where product specific requirements exist in a consumer guide, agencies MUST comply with the requirements outlined in the consumer guide."
+"12. Product Security","12.1. Product Selection and Acquisition","Rationale & Controls","Product specific requirements",12.1.30.C.03.,"All Classifications",Must,3306,"Agencies selecting high assurance products and HACE MUST contact the GCSB and comply with any product specific requirements, before any purchase is made."
+"12. Product Security","12.1. Product Selection and Acquisition","Rationale & Controls","Sourcing non-evaluated software",12.1.31.R.01.,,,,
+"12. Product Security","12.1. Product Selection and Acquisition","Rationale & Controls","Sourcing non-evaluated software",12.1.31.C.01.,"All Classifications",Should,3310,"Agencies SHOULD:
 
 obtain software from verifiable sources and verify its integrity using vendor supplied checksums; and
 validate the software’s interaction with the operating systems and network within a test environment prior to use on operational systems."
-"12. Product Security","12.1. Product Selection and Acquisition","Rationale & Controls","Delivery of evaluated products",12.1.34.R.01.,,,,
-"12. Product Security","12.1. Product Selection and Acquisition","Rationale & Controls","Delivery of evaluated products",12.1.34.R.02.,,,,
-"12. Product Security","12.1. Product Selection and Acquisition","Rationale & Controls","Delivery of evaluated products",12.1.34.R.03.,,,,
-"12. Product Security","12.1. Product Selection and Acquisition","Rationale & Controls","Delivery of evaluated products",12.1.34.R.04.,,,,
-"12. Product Security","12.1. Product Selection and Acquisition","Rationale & Controls","Delivery of evaluated products",12.1.34.R.05.,,,,
-"12. Product Security","12.1. Product Selection and Acquisition","Rationale & Controls","Delivery of evaluated products",12.1.34.C.01.,"All Classifications",Must,3318,"Agencies procuring high assurance products and HACE MUST contact the GCSB and comply with any product specific delivery procedures."
-"12. Product Security","12.1. Product Selection and Acquisition","Rationale & Controls","Delivery of evaluated products",12.1.34.C.02.,"All Classifications",Should,3320,"Agencies SHOULD ensure that products are delivered in a manner consistent with any delivery procedures defined in associated documentation."
-"12. Product Security","12.1. Product Selection and Acquisition","Rationale & Controls","Delivery of non-evaluated products",12.1.35.R.01.,,,,
-"12. Product Security","12.1. Product Selection and Acquisition","Rationale & Controls","Delivery of non-evaluated products",12.1.35.C.01.,"All Classifications",Should,3325,"Agencies SHOULD ensure that products purchased without the delivery assurances provided through the use of formally evaluated procedures are delivered in a manner that provides confidence that they receive the product that they expect to receive in an unaltered state, including checking:
+"12. Product Security","12.1. Product Selection and Acquisition","Rationale & Controls","Delivery of evaluated products",12.1.32.R.01.,,,,
+"12. Product Security","12.1. Product Selection and Acquisition","Rationale & Controls","Delivery of evaluated products",12.1.32.R.02.,,,,
+"12. Product Security","12.1. Product Selection and Acquisition","Rationale & Controls","Delivery of evaluated products",12.1.32.R.03.,,,,
+"12. Product Security","12.1. Product Selection and Acquisition","Rationale & Controls","Delivery of evaluated products",12.1.32.R.04.,,,,
+"12. Product Security","12.1. Product Selection and Acquisition","Rationale & Controls","Delivery of evaluated products",12.1.32.R.05.,,,,
+"12. Product Security","12.1. Product Selection and Acquisition","Rationale & Controls","Delivery of evaluated products",12.1.32.C.01.,"All Classifications",Must,3318,"Agencies procuring high assurance products and HACE MUST contact the GCSB and comply with any product specific delivery procedures."
+"12. Product Security","12.1. Product Selection and Acquisition","Rationale & Controls","Delivery of evaluated products",12.1.32.C.02.,"All Classifications",Should,3320,"Agencies SHOULD ensure that products are delivered in a manner consistent with any delivery procedures defined in associated documentation."
+"12. Product Security","12.1. Product Selection and Acquisition","Rationale & Controls","Delivery of non-evaluated products",12.1.33.R.01.,,,,
+"12. Product Security","12.1. Product Selection and Acquisition","Rationale & Controls","Delivery of non-evaluated products",12.1.33.C.01.,"All Classifications",Should,3325,"Agencies SHOULD ensure that products purchased without the delivery assurances provided through the use of formally evaluated procedures are delivered in a manner that provides confidence that they receive the product that they expect to receive in an unaltered state, including checking:
 
 any labelling changes;
 any damage; and
 any signs of tampering."
-"12. Product Security","12.1. Product Selection and Acquisition","Rationale & Controls","Leasing arrangements",12.1.36.R.01.,,,,
-"12. Product Security","12.1. Product Selection and Acquisition","Rationale & Controls","Leasing arrangements",12.1.36.C.01.,"All Classifications",Should,3330,"Agencies SHOULD ensure that leasing agreements for IT equipment takes into account the:
+"12. Product Security","12.1. Product Selection and Acquisition","Rationale & Controls","Leasing arrangements",12.1.34.R.01.,,,,
+"12. Product Security","12.1. Product Selection and Acquisition","Rationale & Controls","Leasing arrangements",12.1.34.C.01.,"All Classifications",Should,3330,"Agencies SHOULD ensure that leasing agreements for IT equipment takes into account the:
 
 difficulties that could be encountered when the equipment needs maintenance;
 control of remote maintenance, software updates and fault diagnosis;
 if the equipment can be easily sanitised prior to its return; and
 the possible requirement for destruction if sanitisation cannot be performed."
-"12. Product Security","12.1. Product Selection and Acquisition","Rationale & Controls","Ongoing maintenance of assurance",12.1.37.R.01.,,,,
-"12. Product Security","12.1. Product Selection and Acquisition","Rationale & Controls","Ongoing maintenance of assurance",12.1.37.R.02.,,,,
-"12. Product Security","12.1. Product Selection and Acquisition","Rationale & Controls","Ongoing maintenance of assurance",12.1.37.C.01.,"All Classifications",Should,3337,"Agencies SHOULD choose products from developers that have made a commitment to the ongoing maintenance of the assurance of their product."
+"12. Product Security","12.1. Product Selection and Acquisition","Rationale & Controls","Ongoing maintenance of assurance",12.1.35.R.01.,,,,
+"12. Product Security","12.1. Product Selection and Acquisition","Rationale & Controls","Ongoing maintenance of assurance",12.1.35.R.02.,,,,
+"12. Product Security","12.1. Product Selection and Acquisition","Rationale & Controls","Ongoing maintenance of assurance",12.1.35.C.01.,"All Classifications",Should,3337,"Agencies SHOULD choose products from developers that have made a commitment to the ongoing maintenance of the assurance of their product."
 "12. Product Security","12.2. Product Installation and Configuration",Objective,,12.2.1.,,,,
 "12. Product Security","12.2. Product Installation and Configuration",Context,Scope,12.2.2.,,,,
 "12. Product Security","12.2. Product Installation and Configuration",Context,"Evaluated configuration",12.2.3.,,,,
@@ -3895,7 +3895,7 @@ validating all inputs."
 "15. Email security","15.2. Email Infrastructure",Context,Scope,15.2.3.,,,,
 "15. Email security","15.2. Email Infrastructure",Context,"Email authentication",15.2.4.,,,,
 "15. Email security","15.2. Email Infrastructure",Context,"Email authentication",15.2.5.,,,,
-"15. Email security","15.2. Email Infrastructure","Domain-based Message Authentication, Reporting and Conformance (DMARC)",Vocabulary,15.2.6,,,,
+"15. Email security","15.2. Email Infrastructure","Domain-based Message Authentication, Reporting and Conformance (DMARC)",Vocabulary,15.2.6.,,,,
 "15. Email security","15.2. Email Infrastructure","Domain-based Message Authentication, Reporting and Conformance (DMARC)","What is DMARC",15.2.7.,,,,
 "15. Email security","15.2. Email Infrastructure","Domain-based Message Authentication, Reporting and Conformance (DMARC)","What is DMARC",15.2.8.,,,,
 "15. Email security","15.2. Email Infrastructure","Domain-based Message Authentication, Reporting and Conformance (DMARC)","What is DMARC",15.2.9.,,,,
@@ -3908,23 +3908,23 @@ validating all inputs."
 "15. Email security","15.2. Email Infrastructure","Domain-based Message Authentication, Reporting and Conformance (DMARC)","Using DMARC",15.2.16.,,,,
 "15. Email security","15.2. Email Infrastructure","Domain-based Message Authentication, Reporting and Conformance (DMARC)","Using DMARC",15.2.17.,,,,
 "15. Email security","15.2. Email Infrastructure","Domain-based Message Authentication, Reporting and Conformance (DMARC)","Securing non-email sending domains",15.2.18.,,,,
-"15. Email security","15.2. Email Infrastructure","Domain-based Message Authentication, Reporting and Conformance (DMARC)","DMARC Reporting",15.2.19,,,,
+"15. Email security","15.2. Email Infrastructure","Domain-based Message Authentication, Reporting and Conformance (DMARC)","DMARC Reporting",15.2.19.,,,,
 "15. Email security","15.2. Email Infrastructure","Domain-based Message Authentication, Reporting and Conformance (DMARC)","DMARC Reporting",15.2.20.,,,,
-"15. Email security","15.2. Email Infrastructure","Secure email transport","STARTTLS, Opportunistic TLS",15.2.23.,,,,
-"15. Email security","15.2. Email Infrastructure","Secure email transport","Using MTA-STS",15.2.24.,,,,
+"15. Email security","15.2. Email Infrastructure",References,,15.2.21.,,,,
+"15. Email security","15.2. Email Infrastructure","Secure email transport","STARTTLS, Opportunistic TLS",15.2.24.,,,,
 "15. Email security","15.2. Email Infrastructure","Secure email transport","Using MTA-STS",15.2.25.,,,,
 "15. Email security","15.2. Email Infrastructure","Secure email transport","Using MTA-STS",15.2.26.,,,,
 "15. Email security","15.2. Email Infrastructure","Secure email transport","Using MTA-STS",15.2.27.,,,,
 "15. Email security","15.2. Email Infrastructure","Secure email transport","Using MTA-STS",15.2.28.,,,,
 "15. Email security","15.2. Email Infrastructure","Secure email transport","Using MTA-STS",15.2.29.,,,,
 "15. Email security","15.2. Email Infrastructure","Secure email transport","Using MTA-STS",15.2.30.,,,,
-"15. Email security","15.2. Email Infrastructure","Secure email transport","TLS reporting",15.2.31.,,,,
-"15. Email security","15.2. Email Infrastructure","Secure email transport","Secure cryptography",15.2.32.,,,,
+"15. Email security","15.2. Email Infrastructure","Secure email transport","Using MTA-STS",15.2.31.,,,,
+"15. Email security","15.2. Email Infrastructure","Secure email transport","TLS reporting",15.2.32.,,,,
 "15. Email security","15.2. Email Infrastructure","Secure email transport","Secure cryptography",15.2.33.,,,,
 "15. Email security","15.2. Email Infrastructure","Secure email transport","Secure cryptography",15.2.34.,,,,
-"15. Email security","15.2. Email Infrastructure","Secure email transport",,15.2.21.,,,,
+"15. Email security","15.2. Email Infrastructure","Secure email transport","Secure cryptography",15.2.35.,,,,
 "15. Email security","15.2. Email Infrastructure","Secure email transport",,15.2.22.,,,,
-"15. Email security","15.2. Email Infrastructure",References,,15.2.35,,,,
+"15. Email security","15.2. Email Infrastructure","Secure email transport",,15.2.23.,,,,
 "15. Email security","15.2. Email Infrastructure","Rationale & Controls","Domain-based Message Authentication, Reporting and Conformance (DMARC)",15.2.36.R.01.,,,,
 "15. Email security","15.2. Email Infrastructure","Rationale & Controls","Domain-based Message Authentication, Reporting and Conformance (DMARC)",15.2.36.R.02.,,,,
 "15. Email security","15.2. Email Infrastructure","Rationale & Controls","Domain-based Message Authentication, Reporting and Conformance (DMARC)",15.2.36.C.01.,"All Classifications",Must,6019,"Before implementing DMARC agencies MUST:
@@ -3933,10 +3933,10 @@ Create a DMARC policy;
 List all domains, in particular those used for the sending and/or receiving of email;
 Review the configuration of SPF and DKIM for all active domains and all published domains; and
 Establish one or more monitored inboxes to receive DMARC reports."
-"15. Email security","15.2. Email Infrastructure","Rationale & Controls","Domain-based Message Authentication, Reporting and Conformance (DMARC)",15.2.36.C.02,"All Classifications",Must,6020,"Agencies MUST enable DMARC with a policy of p=reject for all email originating from or received by their domain(s). See 15.2.16 for a recommended approach where a domain is used for sending and/or receiving email and disruption would cause a business impact."
-"15. Email security","15.2. Email Infrastructure","Rationale & Controls","Domain-based Message Authentication, Reporting and Conformance (DMARC)",15.2.36.C.03,"All Classifications",Must,7519,"Agencies MUST manage “received DMARC messages” in accordance with the agency’s published DMARC policy."
-"15. Email security","15.2. Email Infrastructure","Rationale & Controls","Domain-based Message Authentication, Reporting and Conformance (DMARC)",15.2.36.C.04,"All Classifications",Must,6021,"Agencies MUST review DMARC reports on a regular basis and address any identified anomalies or security issues."
-"15. Email security","15.2. Email Infrastructure","Rationale & Controls","Domain-based Message Authentication, Reporting and Conformance (DMARC)",15.2.36.C.05,"All Classifications",Should,7520,"Agencies SHOULD produce failure reports and aggregate reports according to the agency’s DMARC policies."
+"15. Email security","15.2. Email Infrastructure","Rationale & Controls","Domain-based Message Authentication, Reporting and Conformance (DMARC)",15.2.36.C.02.,"All Classifications",Must,6020,"Agencies MUST enable DMARC with a policy of p=reject for all email originating from or received by their domain(s). See 15.2.16 for a recommended approach where a domain is used for sending and/or receiving email and disruption would cause a business impact."
+"15. Email security","15.2. Email Infrastructure","Rationale & Controls","Domain-based Message Authentication, Reporting and Conformance (DMARC)",15.2.36.C.03.,"All Classifications",Must,7519,"Agencies MUST manage “received DMARC messages” in accordance with the agency’s published DMARC policy."
+"15. Email security","15.2. Email Infrastructure","Rationale & Controls","Domain-based Message Authentication, Reporting and Conformance (DMARC)",15.2.36.C.04.,"All Classifications",Must,6021,"Agencies MUST review DMARC reports on a regular basis and address any identified anomalies or security issues."
+"15. Email security","15.2. Email Infrastructure","Rationale & Controls","Domain-based Message Authentication, Reporting and Conformance (DMARC)",15.2.36.C.05.,"All Classifications",Should,7520,"Agencies SHOULD produce failure reports and aggregate reports according to the agency’s DMARC policies."
 "15. Email security","15.2. Email Infrastructure","Rationale & Controls","Filtering suspicious emails and attachments",15.2.37.R.01.,,,,
 "15. Email security","15.2. Email Infrastructure","Rationale & Controls","Filtering suspicious emails and attachments",15.2.37.C.01.,"All Classifications",Should,1745,"Agencies SHOULD configure the following gateway filters:
 
@@ -3952,36 +3952,36 @@ emails addressed to internal-use only email aliases with source addresses locate
 all emails arriving via an external connection where the source address uses an internal agency domain name."
 "15. Email security","15.2. Email Infrastructure","Rationale & Controls","Active web addresses (URL) embedded in emails",15.2.38.R.01.,,,,
 "15. Email security","15.2. Email Infrastructure","Rationale & Controls","Active web addresses (URL) embedded in emails",15.2.38.R.02.,,,,
-"15. Email security","15.2. Email Infrastructure","Rationale & Controls","Active web addresses (URL) embedded in emails",15.2.38.C.01,"All Classifications",Should,1749,"Email servers SHOULD be configured to strip active addresses and URL’s and replace them with text only versions."
+"15. Email security","15.2. Email Infrastructure","Rationale & Controls","Active web addresses (URL) embedded in emails",15.2.38.C.01.,"All Classifications",Should,1749,"Email servers SHOULD be configured to strip active addresses and URL’s and replace them with text only versions."
 "15. Email security","15.2. Email Infrastructure","Rationale & Controls","Preventing unmarked or inappropriately marked emails",15.2.39.R.01.,,,,
 "15. Email security","15.2. Email Infrastructure","Rationale & Controls","Preventing unmarked or inappropriately marked emails",15.2.39.R.02.,,,,
 "15. Email security","15.2. Email Infrastructure","Rationale & Controls","Preventing unmarked or inappropriately marked emails",15.2.39.R.03.,,,,
-"15. Email security","15.2. Email Infrastructure","Rationale & Controls","Preventing unmarked or inappropriately marked emails",15.2.39.C.01,"Top Secret, Confidential, Secret",Must,1754,"Agencies MUST prevent unmarked and inappropriately marked emails being sent to intended recipients by blocking the email at the email server, originating workstation or both."
-"15. Email security","15.2. Email Infrastructure","Rationale & Controls","Preventing unmarked or inappropriately marked emails",15.2.39.C.02,"Secret, Confidential, Top Secret",Must,1755,"Agencies MUST enforce protective marking of emails so that checking and filtering can take place."
-"15. Email security","15.2. Email Infrastructure","Rationale & Controls","Preventing unmarked or inappropriately marked emails",15.2.39.C.03,"All Classifications",Should,1756,"Agencies SHOULD enforce protective marking of emails so that checking and filtering can take place."
+"15. Email security","15.2. Email Infrastructure","Rationale & Controls","Preventing unmarked or inappropriately marked emails",15.2.39.C.01.,"Top Secret, Confidential, Secret",Must,1754,"Agencies MUST prevent unmarked and inappropriately marked emails being sent to intended recipients by blocking the email at the email server, originating workstation or both."
+"15. Email security","15.2. Email Infrastructure","Rationale & Controls","Preventing unmarked or inappropriately marked emails",15.2.39.C.02.,"Secret, Confidential, Top Secret",Must,1755,"Agencies MUST enforce protective marking of emails so that checking and filtering can take place."
+"15. Email security","15.2. Email Infrastructure","Rationale & Controls","Preventing unmarked or inappropriately marked emails",15.2.39.C.03.,"All Classifications",Should,1756,"Agencies SHOULD enforce protective marking of emails so that checking and filtering can take place."
 "15. Email security","15.2. Email Infrastructure","Rationale & Controls","Blocking of outbound emails",15.2.40.R.01.,,,,
 "15. Email security","15.2. Email Infrastructure","Rationale & Controls","Blocking of outbound emails",15.2.40.R.02.,,,,
-"15. Email security","15.2. Email Infrastructure","Rationale & Controls","Blocking of outbound emails",15.2.40.C.01,"All Classifications",Must,1760,"Agencies MUST configure systems to block any outbound emails with a protective marking or endorsement indicating that the content of the email exceeds the classification of the communication path."
-"15. Email security","15.2. Email Infrastructure","Rationale & Controls","Blocking of outbound emails",15.2.40.C.02,"All Classifications",Should,1761,"Agencies SHOULD configure systems to log every occurrence of a blocked email."
+"15. Email security","15.2. Email Infrastructure","Rationale & Controls","Blocking of outbound emails",15.2.40.C.01.,"All Classifications",Must,1760,"Agencies MUST configure systems to block any outbound emails with a protective marking or endorsement indicating that the content of the email exceeds the classification of the communication path."
+"15. Email security","15.2. Email Infrastructure","Rationale & Controls","Blocking of outbound emails",15.2.40.C.02.,"All Classifications",Should,1761,"Agencies SHOULD configure systems to log every occurrence of a blocked email."
 "15. Email security","15.2. Email Infrastructure","Rationale & Controls","Blocking of inbound emails",15.2.41.R.01.,,,,
-"15. Email security","15.2. Email Infrastructure","Rationale & Controls","Blocking of inbound emails",15.2.41.C.01,"All Classifications",Must,1764,"Agencies MUST configure email systems to reject, log and report inbound emails with protective markings indicating that the content of the email exceeds the accreditation of the receiving system."
-"15. Email security","15.2. Email Infrastructure","Rationale & Controls","Blocking of inbound emails",15.2.41.C.02,"All Classifications",Should,1765,"Agencies SHOULD notify the intended recipient of any blocked emails."
+"15. Email security","15.2. Email Infrastructure","Rationale & Controls","Blocking of inbound emails",15.2.41.C.01.,"All Classifications",Must,1764,"Agencies MUST configure email systems to reject, log and report inbound emails with protective markings indicating that the content of the email exceeds the accreditation of the receiving system."
+"15. Email security","15.2. Email Infrastructure","Rationale & Controls","Blocking of inbound emails",15.2.41.C.02.,"All Classifications",Should,1765,"Agencies SHOULD notify the intended recipient of any blocked emails."
 "15. Email security","15.2. Email Infrastructure","Rationale & Controls","Undeliverable messages",15.2.42.R.01.,,,,
-"15. Email security","15.2. Email Infrastructure","Rationale & Controls","Undeliverable messages",15.2.42.C.01,"All Classifications",Should,1768,"Agencies SHOULD only send notification of undeliverable, bounced, or blocked emails to senders that can be verified via SPF or other trusted means."
+"15. Email security","15.2. Email Infrastructure","Rationale & Controls","Undeliverable messages",15.2.42.C.01.,"All Classifications",Should,1768,"Agencies SHOULD only send notification of undeliverable, bounced, or blocked emails to senders that can be verified via SPF or other trusted means."
 "15. Email security","15.2. Email Infrastructure","Rationale & Controls","Automatic forwarding of emails",15.2.43.R.01.,,,,
-"15. Email security","15.2. Email Infrastructure","Rationale & Controls","Automatic forwarding of emails",15.2.43.C.01,"All Classifications",Must,1771,"Agencies MUST ensure that the requirements for blocking unmarked and outbound emails are also applied to automatically forwarded emails."
+"15. Email security","15.2. Email Infrastructure","Rationale & Controls","Automatic forwarding of emails",15.2.43.C.01.,"All Classifications",Must,1771,"Agencies MUST ensure that the requirements for blocking unmarked and outbound emails are also applied to automatically forwarded emails."
 "15. Email security","15.2. Email Infrastructure","Rationale & Controls","Open relay email servers",15.2.44.R.01.,,,,
-"15. Email security","15.2. Email Infrastructure","Rationale & Controls","Open relay email servers",15.2.44.C.01,"All Classifications",Must,1774,"Agencies MUST disable open email relaying so that email servers will only relay messages destined for the agency’s domain(s) and those originating from authorised systems or users within that domain."
+"15. Email security","15.2. Email Infrastructure","Rationale & Controls","Open relay email servers",15.2.44.C.01.,"All Classifications",Must,1774,"Agencies MUST disable open email relaying so that email servers will only relay messages destined for the agency’s domain(s) and those originating from authorised systems or users within that domain."
 "15. Email security","15.2. Email Infrastructure","Rationale & Controls","Email server maintenance activities",15.2.45.R.01.,,,,
-"15. Email security","15.2. Email Infrastructure","Rationale & Controls","Email server maintenance activities",15.2.45.C.01,"All Classifications",Should,1777,"Agencies SHOULD perform regular email server auditing, security reviews and vulnerability analysis activities."
+"15. Email security","15.2. Email Infrastructure","Rationale & Controls","Email server maintenance activities",15.2.45.C.01.,"All Classifications",Should,1777,"Agencies SHOULD perform regular email server auditing, security reviews and vulnerability analysis activities."
 "15. Email security","15.2. Email Infrastructure","Rationale & Controls","Centralised email gateways",15.2.46.R.01.,,,,
-"15. Email security","15.2. Email Infrastructure","Rationale & Controls","Centralised email gateways",15.2.46.C.01,"All Classifications",Must,1780,"Where an agency has system users that send email from outside the agency’s network, an authenticated and encrypted channel MUST be configured to allow email to be sent via the centralised email gateway."
-"15. Email security","15.2. Email Infrastructure","Rationale & Controls","Centralised email gateways",15.2.46.C.02,"All Classifications",Should,1781,"Agencies SHOULD route email through a centralised email gateway."
-"15. Email security","15.2. Email Infrastructure","Rationale & Controls","Centralised email gateways",15.2.46.C.03,"All Classifications",Should,1782,"Where backup or alternative email gateways are in place, additional email gateways SHOULD be maintained at the same standard as the primary email gateway."
+"15. Email security","15.2. Email Infrastructure","Rationale & Controls","Centralised email gateways",15.2.46.C.01.,"All Classifications",Must,1780,"Where an agency has system users that send email from outside the agency’s network, an authenticated and encrypted channel MUST be configured to allow email to be sent via the centralised email gateway."
+"15. Email security","15.2. Email Infrastructure","Rationale & Controls","Centralised email gateways",15.2.46.C.02.,"All Classifications",Should,1781,"Agencies SHOULD route email through a centralised email gateway."
+"15. Email security","15.2. Email Infrastructure","Rationale & Controls","Centralised email gateways",15.2.46.C.03.,"All Classifications",Should,1782,"Where backup or alternative email gateways are in place, additional email gateways SHOULD be maintained at the same standard as the primary email gateway."
 "15. Email security","15.2. Email Infrastructure","Rationale & Controls","Transport Layer Security (TLS)",15.2.47.R.01.,,,,
 "15. Email security","15.2. Email Infrastructure","Rationale & Controls","Transport Layer Security (TLS)",15.2.47.R.02.,,,,
-"15. Email security","15.2. Email Infrastructure","Rationale & Controls","Transport Layer Security (TLS)",15.2.47.C.01,"All Classifications",Must,1786,"Agencies MUST enable opportunistic TLS encryption as defined in IETF’s RFC 3207 on email servers that make incoming or outgoing email connections over public infrastructure."
-"15. Email security","15.2. Email Infrastructure","Rationale & Controls","Transport Layer Security (TLS)",15.2.47.C.02,"All Classifications",Should,1787,"Agencies SHOULD implement TLS between email servers where significant volumes of classified information are passed via email to other agencies."
+"15. Email security","15.2. Email Infrastructure","Rationale & Controls","Transport Layer Security (TLS)",15.2.47.C.01.,"All Classifications",Must,1786,"Agencies MUST enable opportunistic TLS encryption as defined in IETF’s RFC 3207 on email servers that make incoming or outgoing email connections over public infrastructure."
+"15. Email security","15.2. Email Infrastructure","Rationale & Controls","Transport Layer Security (TLS)",15.2.47.C.02.,"All Classifications",Should,1787,"Agencies SHOULD implement TLS between email servers where significant volumes of classified information are passed via email to other agencies."
 "15. Email security","15.2. Email Infrastructure","Rationale & Controls","Mail transfer agent - strict transfer security",15.2.48.R.01.,,,,
 "15. Email security","15.2. Email Infrastructure","Rationale & Controls","Mail transfer agent - strict transfer security",15.2.48.R.02.,,,,
 "15. Email security","15.2. Email Infrastructure","Rationale & Controls","Mail transfer agent - strict transfer security",15.2.48.C.01.,"All Classifications",Should,7521,"Agencies SHOULD enable MTA-STS to prevent the unencrypted transfer of emails between complying servers."
@@ -3998,12 +3998,12 @@ mark, block or identify incoming emails that fail SPF checks for notification to
 
 use a fail SPF record when specifying email servers; and 
 use SPF or Sender ID to verify the authenticity of incoming emails."
-"15. Email security","15.2. Email Infrastructure","Rationale & Controls","Sender Policy Framework (SPF)",15.2.49.C.03,"All Classifications",Should,1794,"Agencies SHOULD refer to the SPF recommendations in IETF’s RFC 7208."
+"15. Email security","15.2. Email Infrastructure","Rationale & Controls","Sender Policy Framework (SPF)",15.2.49.C.03.,"All Classifications",Should,1794,"Agencies SHOULD refer to the SPF recommendations in IETF’s RFC 7208."
 "15. Email security","15.2. Email Infrastructure","Rationale & Controls","DomainKeys Identified Mail (DKIM)",15.2.50.R.01.,,,,
-"15. Email security","15.2. Email Infrastructure","Rationale & Controls","DomainKeys Identified Mail (DKIM)",15.2.50.C.01,"All Classifications",Must,1798,"Agencies MUST enable DKIM signing on all email originating from their domain."
-"15. Email security","15.2. Email Infrastructure","Rationale & Controls","DomainKeys Identified Mail (DKIM)",15.2.50.C.02,"All Classifications",Must,1797,"Agencies MUST use DKIM in conjunction with SPF."
-"15. Email security","15.2. Email Infrastructure","Rationale & Controls","DomainKeys Identified Mail (DKIM)",15.2.50.C.03,"All Classifications",Should,1799,"Agencies SHOULD verify DKIM signatures on emails received, taking into account that email distribution list software typically invalidates DKIM signatures."
-"15. Email security","15.2. Email Infrastructure","Rationale & Controls","DomainKeys Identified Mail (DKIM)",15.2.50.C.04,"All Classifications",Should,1800,"Where agencies operate email distribution list software used by external senders, agencies SHOULD configure the software so that it does not impair the validity of the sender’s DKIM signature."
+"15. Email security","15.2. Email Infrastructure","Rationale & Controls","DomainKeys Identified Mail (DKIM)",15.2.50.C.01.,"All Classifications",Must,1798,"Agencies MUST enable DKIM signing on all email originating from their domain."
+"15. Email security","15.2. Email Infrastructure","Rationale & Controls","DomainKeys Identified Mail (DKIM)",15.2.50.C.02.,"All Classifications",Must,1797,"Agencies MUST use DKIM in conjunction with SPF."
+"15. Email security","15.2. Email Infrastructure","Rationale & Controls","DomainKeys Identified Mail (DKIM)",15.2.50.C.03.,"All Classifications",Should,1799,"Agencies SHOULD verify DKIM signatures on emails received, taking into account that email distribution list software typically invalidates DKIM signatures."
+"15. Email security","15.2. Email Infrastructure","Rationale & Controls","DomainKeys Identified Mail (DKIM)",15.2.50.C.04.,"All Classifications",Should,1800,"Where agencies operate email distribution list software used by external senders, agencies SHOULD configure the software so that it does not impair the validity of the sender’s DKIM signature."
 "16. Authentication and Access Controls","16.1. Identification, Authentication and Authorisation",Objective,,16.1.1.,,,,
 "16. Authentication and Access Controls","16.1. Identification, Authentication and Authorisation",Context,Scope,16.1.2.,,,,
 "16. Authentication and Access Controls","16.1. Identification, Authentication and Authorisation",Context,Background,16.1.3.,,,,
@@ -4277,7 +4277,7 @@ allow the use of privileged accounts for administrative work only."
 "16. Authentication and Access Controls","16.4. Privileged Access Management",Context,"Emergency accounts (Break glass accounts) ",16.4.18.,,,,
 "16. Authentication and Access Controls","16.4. Privileged Access Management",Context,"Attacks on privileged accounts",16.4.19.,,,,
 "16. Authentication and Access Controls","16.4. Privileged Access Management",Context,"Attacks on privileged accounts",16.4.20.,,,,
-"16. Authentication and Access Controls","16.4. Privileged Access Management",Context,"Attacks on privileged accounts",16.4.16.,,,,
+"16. Authentication and Access Controls","16.4. Privileged Access Management",Context,"Attacks on privileged accounts",16.4.21.,,,,
 "16. Authentication and Access Controls","16.4. Privileged Access Management",Context,"Attacks on privileged accounts",16.4.22.,,,,
 "16. Authentication and Access Controls","16.4. Privileged Access Management",Context,"Governance and Control",16.4.23.,,,,
 "16. Authentication and Access Controls","16.4. Privileged Access Management",Context,"Governance and Control",16.4.24.,,,,
@@ -5679,7 +5679,7 @@ high assurance diode"
 "19. Gateway security","19.5. Session Border Controllers","Risks and Threats",Integrity,19.5.13.,,,,
 "19. Gateway security","19.5. Session Border Controllers","Risks and Threats",Availability,19.5.14.,,,,
 "19. Gateway security","19.5. Session Border Controllers","Risks and Threats","Denial of Service",19.5.15.,,,,
-"19. Gateway security","19.5. Session Border Controllers","Risks and Threats",,19.5.10,,,,
+"19. Gateway security","19.5. Session Border Controllers","Risks and Threats",,19.5.10.,,,,
 "19. Gateway security","19.5. Session Border Controllers","Common VoIP and UC Security Risks and Threats",,19.5.16.,,,,
 "19. Gateway security","19.5. Session Border Controllers","Common VoIP and UC Security Risks and Threats",,19.5.17.,,,,
 "19. Gateway security","19.5. Session Border Controllers","Product Selection","Protection Profiles",19.5.18.,,,,
