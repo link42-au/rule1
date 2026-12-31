@@ -669,8 +669,8 @@
       "version": "NZISM-4.0",
       "date": "2026-12-01",
       "path": "data/nzism/NZISM-ISM Document-V.-4-December-2026.csv",
-      "origin": "https://raw.githubusercontent.com/jlaundry/nzism/434f36009b7593bdac9adb10e8ca5e3ce8c30e30/nzism-data/NZISM-ISM%20Document-V.-4-December-2026.csv",
-      "sha256": "5f5e9c3a0de1d966be080533b4d68267037dea8f2eb1bd1bd4674a4d587f00d7"
+      "origin": "https://nzism.gcsb.govt.nz/ism-document/csv",
+      "sha256": "a875123ea9ba7f4f46a9a7104f5747f59e2e9afaa6b8d0a31d4384305b2babc2"
     },
     {
       "framework": "nzism",

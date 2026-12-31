@@ -123,14 +123,14 @@
     "control_attack_assessments": 1143,
     "control_attack_mitigation_mappings": 599,
     "control_groups": 13364,
-    "control_history": 72855,
+    "control_history": 72854,
     "e8_mappings": 4213,
     "frameworks": 6,
     "source_files": 85,
     "term_history": 4323
   },
   "schema_sha256": "6eaa02745f3a7b04b7886b910b00b58cc190b06733afbf3273097289f7b8bea7",
-  "source_ledger_sha256": "a25100cf883ead17f8db6ba8ebf59b7bf4f9c288462bfd1758980b628f1033e4",
+  "source_ledger_sha256": "2e954e5b183ee87bbde6e9efba3664f21433d7c012b79e04058a522ac879ac18",
   "tables": [
     "annotations",
     "attack_mitigation_techniques",
@@ -577,7 +577,7 @@
       },
       "NZISM-4.0": {
         "control_groups": 281,
-        "control_history": 1652,
+        "control_history": 1651,
         "term_history": 0
       }
     }

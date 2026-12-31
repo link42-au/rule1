@@ -68,9 +68,13 @@ class ParserTests(unittest.TestCase):
         previous_live = {key for key, row in previous.items() if row["change_type"] != "withdrawn"}
         current_live = {key for key, row in current.items() if row["change_type"] != "withdrawn"}
         self.assertEqual(len(current_live), 1617)
-        self.assertEqual(len(previous_live & current_live), 1387)
-        self.assertEqual(len(current_live - previous_live), 230)
-        self.assertEqual(len(previous_live - current_live), 35)
+        self.assertEqual(len(previous_live & current_live), 1388)
+        self.assertEqual(len(current_live - previous_live), 229)
+        self.assertEqual(len(previous_live - current_live), 34)
+        self.assertIn("nzism-351", previous_live & current_live)
+        self.assertEqual(current["nzism-351"]["label"], "3.4.32.C.01.")
+        self.assertNotIn("nzism-7636", current_live)
+        self.assertEqual(current["nzism-3306"]["label"], "12.1.30.C.03.")
         self.assertNotIn("nzism-10", current)
         self.assertTrue(all(current[key]["statement"] for key in current_live))
         self.assertFalse(any(group["id"].startswith("24-supporting-information")
